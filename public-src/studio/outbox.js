@@ -161,6 +161,8 @@
   async function write(spec) {
     await ready;
     primed.delete(spec.key); // a read asked for before this save would bring back the old page
+    // (books read ahead, web-bridge.js: readAhead, let go of the item this save belongs to)
+    window.dispatchEvent(new CustomEvent('goldfish-write', { detail: spec.key }));
     const prior = pending.get(spec.key);
     const entry = { id: nextId(), key: spec.key, method: spec.method, args: spec.args.slice(), view: spec.view, exp: spec.exp, attached: true };
     // an older save of this page never arrived: the server still holds what that one expected
@@ -292,14 +294,15 @@
 
   // ---------- a read asked for ahead of its time ----------
   // Here every read is a round trip. The pieces a shelf or a book opens with are
-  // asked for side by side (web-bridge.js: primeShelves, prefetchBook), and the
+  // asked for side by side (web-bridge.js: primeShelves, primeItem), and the
   // reads NEO then makes one after another find each piece ready, or on its way.
   // `from` is the answer already coming in a batch; undefined there means a read
   // of its own.
   const primed = new Map();
   function prime(method, args, key, from) {
     const hot = primed.get(key);
-    if (hot) return hot;
+    // (an answer in hand takes the place of one only asked for)
+    if (hot && !from) return hot;
     const p = (async () => {
       await ready;
       if (from) {

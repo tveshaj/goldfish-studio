@@ -120,8 +120,10 @@ export function createPublisher(sql: postgres.Sql, lib: Library) {
     const html = new Map<string, string>();
     const titles = (meta.chapterTitles ?? {}) as Record<string, unknown>;
     const pieces: Piece[] = [];
+    // (every chapter in one read: one each made a published book cost a round trip per chapter)
+    const words = await lib.readChapters(bookId, chapters.map((e) => e.id));
     for (const e of chapters) {
-      const raw = (await lib.readChapter(bookId, e.id)) ?? '';
+      const raw = words[e.id] ?? '';
       pieces.push({ id: e.id, title: typeof titles[e.id] === 'string' ? (titles[e.id] as string) : '', html: raw });
       html.set(e.id, publicHtml(raw));
     }
@@ -335,9 +337,10 @@ export function createPublisher(sql: postgres.Sql, lib: Library) {
       from publications p left join published_chapters c on c.book_id = p.book_id group by p.book_id`;
     const byId = new Map(pubs.map((r) => [r.book_id as string, r]));
     const out: OverviewItem[] = [];
-    for (const b of await lib.listBooks()) {
-      if (b.kind) continue;
-      const meta = await lib.readBookMeta(b.id);
+    const listed = (await lib.listBooks()).filter((b) => !b.kind);
+    const metas = await lib.readBookMetas(listed.map((b) => b.id));
+    for (const b of listed) {
+      const meta = metas[b.id] ?? await lib.readBookMeta(b.id);
       if (!meta || meta.format === 'screenplay') continue;
       const type: ItemType = isArticle(meta) ? 'article' : 'book';
       const pub = byId.get(b.id);

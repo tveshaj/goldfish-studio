@@ -19,9 +19,15 @@ test('the site is a placeholder, and the studio starts with one-time account set
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('404');
 
   await page.goto('/login?next=%2Fstudio%2F');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Goldfish Studio');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Goldfish Studio');
+  await expect(page.getByRole('heading', { level: 1 }).getByRole('img')).toHaveAttribute('src', '/brand/goldfish-logo-on-dark.svg');
   await expect(page).toHaveTitle('Sign in — Goldfish Studio');
-  expect((await request.get(await page.locator('link[rel="icon"]').getAttribute('href') ?? '')).headers()['content-type']).toBe('image/svg+xml');
+  const icons = await page.locator('link[rel="icon"]').evaluateAll((links) => links.map((l) => [l.getAttribute('href'), l.getAttribute('media')]));
+  expect(icons).toEqual([
+    ['/brand/goldfish-icon-on-light.svg', '(prefers-color-scheme: light)'],
+    ['/brand/goldfish-icon-on-dark.svg', '(prefers-color-scheme: dark)'],
+  ]);
+  for (const [href] of icons) expect((await request.get(href!)).headers()['content-type']).toBe('image/svg+xml');
   await expect(page.getByLabel('Username')).toBeVisible();
   const password = page.getByLabel('Password');
   await expect(password).toHaveAttribute('autocomplete', 'current-password');

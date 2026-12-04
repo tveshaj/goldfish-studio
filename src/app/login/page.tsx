@@ -5,12 +5,12 @@ import brand from '@/brand.json';
 import { login } from './actions';
 import { PasswordField } from './password-field';
 import { LoginNext } from './login-next';
-import { studioAppearance, studioViewport } from '../studio-appearance';
+import { studioAppearance, studioIcons, studioLogo, studioViewport } from '../studio-appearance';
 import './login.css';
 
 export const metadata: Metadata = {
   title: { absolute: `Sign in — ${brand.name}` }, robots: { index: false, follow: false },
-  icons: { icon: { url: '/goldfish-studio.svg', type: 'image/svg+xml' } },
+  icons: studioIcons,
 };
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +28,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className={`page gs-login gs-login--${appearance}`}>
       <main>
-        <h1>{brand.name}</h1>
+        <h1 className="gs-login-brand"><img src={studioLogo(appearance)} alt={brand.name} width={162} height={48} /></h1>
         <form action={login}>
           <LoginNext path={next ?? '/studio/'} />
           <label className="username">

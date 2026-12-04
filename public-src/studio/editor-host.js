@@ -8,6 +8,58 @@
   // open that a newer one overtook come back with nothing (its openGeneration)
   const opening = { attempt: 0, id: null };
 
+  // A see-through layer while an item that was not read ahead is fetched: shown only if the
+  // wait is noticeable, it takes the clicks (no second open), and goes however the open ends.
+  const AHEAD_FRESH = 30000;
+  function waitLayer(id) {
+    let layer = null;
+    const meta = typeof bookMetaCache !== 'undefined' ? bookMetaCache.get(id) : null;
+    const title = meta && meta.title ? `“${meta.title}”` : 'the item';
+    const timer = setTimeout(() => {
+      layer = document.body.appendChild(document.createElement('div'));
+      layer.className = 'gs-busy';
+      layer.setAttribute('role', 'status');
+      layer.appendChild(document.createElement('span')).className = 'gs-spinner';
+      layer.appendChild(document.createElement('span')).textContent = `Opening ${title}…`;
+    }, 150);
+    const gone = () => { clearTimeout(timer); if (layer) layer.remove(); window.removeEventListener('hashchange', gone); };
+    // (leaving for somewhere else while it loads: the layer stops covering it)
+    window.addEventListener('hashchange', gone);
+    return gone;
+  }
+
+  // presence first (a warning can still stop the open), then NEO opens the item
+  async function enterAndOpen(id, run, { mine, previous, startedAt, stale }) {
+    if (!(await window.GoldfishPresence.enter(id))) return false;
+    try {
+      if (location.href !== startedAt) {
+        if (!previous || previous.id !== id) window.GoldfishPresence.discard(id);
+        return false;
+      }
+      await run();
+      if (location.href !== startedAt) {
+        if (book && book.id === id) await window.GoldfishNavigation.withoutUpdates(() => backToShelf());
+        else if (!previous || previous.id !== id) window.GoldfishPresence.discard(id);
+        return false;
+      }
+      if (!book || book.id !== id) {
+        const overtaken = opening.attempt !== mine;
+        // a newer open of the same item carries on: the presence it counts on stays
+        if ((!previous || previous.id !== id) && !(overtaken && opening.id === id)) window.GoldfishPresence.discard(id);
+        if (!overtaken) window.GoldfishBridge.say('That item could not be opened.', 6000);
+        return false;
+      }
+      window.GoldfishPresence.keep(id);
+      window.GoldfishNavigation.editorOpened(id);
+      // a copy read ahead a while ago: NEO looks at the server once for what changed since
+      if (stale && typeof refreshFromDisk === 'function') refreshFromDisk();
+      return true;
+    } catch (err) {
+      if (!previous || previous.id !== id) window.GoldfishPresence.discard(id);
+      throw err;
+    }
+  }
+
   const editor = {
     // the book or article open in the editor, or null
     book: () => (typeof book !== 'undefined' && book) || null,
@@ -18,38 +70,25 @@
       opening.id = id;
       const previous = this.book();
       const startedAt = location.href;
-      window.GoldfishBridge.prefetchBook(id);
-      if (!(await window.GoldfishPresence.enter(id))) return false;
+      const ahead = window.GoldfishBridge.ahead;
+      // read ahead: its pieces are handed over now; otherwise asked for in one request
+      const age = previous && previous.id === id ? null : ahead.prime(id);
+      const done = age === null ? waitLayer(id) : () => {};
+      ahead.opening(true);
       try {
-        if (location.href !== startedAt) {
-          if (!previous || previous.id !== id) window.GoldfishPresence.discard(id);
-          return false;
-        }
-        await run();
-        if (location.href !== startedAt) {
-          if (book && book.id === id) await window.GoldfishNavigation.withoutUpdates(() => backToShelf());
-          else if (!previous || previous.id !== id) window.GoldfishPresence.discard(id);
-          return false;
-        }
-        if (!book || book.id !== id) {
-          const overtaken = opening.attempt !== mine;
-          // a newer open of the same item carries on: the presence it counts on stays
-          if ((!previous || previous.id !== id) && !(overtaken && opening.id === id)) window.GoldfishPresence.discard(id);
-          if (!overtaken) window.GoldfishBridge.say('That item could not be opened.', 6000);
-          return false;
-        }
-        window.GoldfishPresence.keep(id);
-        window.GoldfishNavigation.editorOpened(id);
-        return true;
-      } catch (err) {
-        if (!previous || previous.id !== id) window.GoldfishPresence.discard(id);
-        throw err;
+        return await enterAndOpen(id, run, { mine, previous, startedAt, stale: age !== null && age > AHEAD_FRESH });
+      } finally {
+        ahead.opening(false);
+        done();
       }
     },
     async closeFromNeo(run) {
+      const closing = this.book();
       await run();
       window.GoldfishPresence.leave();
       window.GoldfishNavigation.editorClosed();
+      // read again for next time, once its saves are in
+      if (closing && !this.book()) window.GoldfishBridge.ahead.again(closing.id);
     },
     // every word typed goes into the save queue now
     flush() { if (typeof flushAllSaves === 'function') flushAllSaves(); },

@@ -306,6 +306,28 @@ describe.each(backends)('library store (%s)', (_name, make) => {
     await expect(lib.readBookMetas(['../escape'])).rejects.toThrow(LibraryError);
   });
 
+  it('reads a whole book in one go as its single reads do, or null when it needs their own answer', async () => {
+    await lib.writeChapter(bookId, 'ch-1', '<p>one</p>');
+    await lib.writeChapter(bookId, 'ch-2', '<p>two</p>');
+    await lib.writeBookMeta(bookId, { ...(await lib.readBookMeta(bookId)), chapterOrder: ['ch-1', 'ch-2', 'ch-none'] });
+    await lib.writeJSON(bookId, 'stickies', [{ id: 's1' }]);
+    await lib.writeJSON(bookId, 'stickies', [{ id: 's1' }, { id: 's2' }]);
+    await backend.tx((f) => f.write(`${bookId}/stickies.json`, '{ cut sho'));
+    expect(await lib.readChapters(bookId, ['ch-1', 'ch-none'])).toEqual({ 'ch-1': '<p>one</p>', 'ch-none': '' });
+    const whole = await lib.readBookBundle(bookId);
+    expect(whole).toEqual({
+      meta: await lib.readBookMeta(bookId),
+      chapters: { 'ch-1': await lib.readChapter(bookId, 'ch-1'), 'ch-2': await lib.readChapter(bookId, 'ch-2'), 'ch-none': '' },
+      stickies: [{ id: 's1' }],
+      darlings: await lib.readJSON(bookId, 'darlings', []),
+    });
+    const post = (await lib.createBook({ title: 'Old post' })).id as string;
+    await backend.tx((f) => f.write(`${post}/book.json`, JSON.stringify({ id: post, goldfish: { type: 'post' } })));
+    expect(await lib.readBookBundle(post)).toBeNull();
+    expect(await lib.readBookBundle('book-never')).toBeNull();
+    await expect(lib.readChapters(bookId, ['../x'])).rejects.toThrow(LibraryError);
+  });
+
   it('never lets a name leave the library', async () => {
     for (const bad of ['..', '.', '', 'a/b', 'a\\b', 'a\0b', 42, null, undefined]) expect(() => libName(bad)).toThrow(LibraryError);
     await expect(lib.readChapter('../other', 'ch-1')).rejects.toBeInstanceOf(LibraryError);

@@ -1,6 +1,6 @@
 # Goldfish Studio
 
-> **v1.0.0-beta.1: pre-launch beta.** Goldfish is usable and under active development. Expect rough edges, keep your own backups, and please [share feedback](#feedback). See the [release notes](https://github.com/tveshaj/goldfish-studio/releases/tag/v1.0.0-beta.1).
+> **v1.0.0-beta.2: pre-launch beta.** Goldfish is usable and under active development. Expect rough edges, keep your own backups, and please [share feedback](#feedback). See the [release notes](https://github.com/tveshaj/goldfish-studio/releases/tag/v1.0.0-beta.2).
 
 Goldfish is an open-source publishing system for writers: a studio for your work and a website for your readers, together in one place.
 

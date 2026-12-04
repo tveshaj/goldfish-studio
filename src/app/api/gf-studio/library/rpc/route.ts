@@ -23,6 +23,7 @@ const METHODS: Record<string, (a: Args) => Promise<unknown>> = {
   listBooks: () => library().listBooks(),
   readBookMeta: (a) => library().readBookMeta(a[0]),
   readBookMetas: (a) => library().readBookMetas(a[0]),
+  readBookBundle: (a) => library().readBookBundle(a[0]),
   writeBookMeta: (a) => library().writeBookMeta(a[0], a[1], a[2]),
   deleteBook: async (a) => db().begin(async (tx) => {
     if (typeof a[0] !== 'string') throw new LibraryError('Choose an item to delete.');

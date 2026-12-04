@@ -37,9 +37,23 @@
     }).catch((err) => { status.textContent = 'Could not load the license: ' + err.message; });
   }
 
+  function logo(kind, label) {
+    const name = kind === 'icon' ? 'icon' : 'logo';
+    const mark = el('span', 'gs-logo' + (kind === 'icon' ? ' gs-logo--icon' : ''));
+    if (label) { mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', label); }
+    else mark.setAttribute('aria-hidden', 'true');
+    for (const room of ['dark', 'light']) {
+      const img = mark.appendChild(el('img', 'gs-logo-on-' + room));
+      img.src = `/brand/goldfish-${name}-on-${room}.svg`;
+      img.alt = '';
+    }
+    return mark;
+  }
+
   function draw(parent, heading) {
     const content = parent.appendChild(el('div', 'sa-about'));
     const product = content.appendChild(el('div', 'sa-about-part'));
+    product.appendChild(logo('full')).classList.add('sa-about-logo');
     product.appendChild(el('p', 'sa-about-copy', 'Goldfish is a publishing system for writers: a studio for your work and a website for your readers, together in one place.'));
     product.appendChild(el('p', 'sa-about-copy', 'In the studio, write and organise books and articles, prepare them for publication, and choose what readers can see. On your website, shape the home page, choose a theme, and share your writing as individual articles or books published chapter by chapter.'));
     product.appendChild(el('p', 'sa-about-copy', 'Goldfish brings writing, publishing and managing your site into one considered workspace—so you can focus on the work, from the first draft to the page your readers visit.'));
@@ -78,5 +92,5 @@
     });
   }
 
-  window.GoldfishAbout = { draw, open };
+  window.GoldfishAbout = { draw, open, logo };
 })();

@@ -1240,6 +1240,7 @@
     nav.id = 'goldfish-nav';
     nav.setAttribute('aria-label', 'Studio');
     const tabs = nav.appendChild(el('div', 'sn-tabs'));
+    tabs.appendChild(window.GoldfishAbout.logo('icon', BUILD.name)).classList.add('sn-logo');
     for (const [view, name] of TABS) tabs.appendChild(link('', name, '#' + view)).dataset.view = view;
     const side = nav.appendChild(el('div', 'sn-side'));
     side.appendChild(link('gs-link gs-link--quiet', 'View site', '/', true));

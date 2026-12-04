@@ -248,21 +248,88 @@
     if (!ids.length) return;
     const batch = rpc('readBookMetas', ids);
     for (const id of ids) S.prime('readBookMeta', [id], 'meta:' + id, batch.then((all) => (all ? all[id] : undefined)));
+    // then, quietly, every item whole: the latest written first, so opening it waits on nothing
+    batch.then((all) => {
+      const at = (id) => String((all && all[id] && all[id].modified) || '');
+      setTimeout(() => readAllAhead([...ids].sort((a, b) => at(b).localeCompare(at(a)))), 2000);
+    }, () => {});
   }
 
-  // NEO opens a book one read after another (app/editor.js: openBook); here every
-  // read is a round trip, so all its pieces are asked for side by side, and NEO's
-  // own reads find each one ready (outbox.js: prime).
-  async function prefetchBook(bookId) {
+  /* ---------- books read ahead ----------
+     A whole item (metadata, chapters, stickies, darlings) in one request, kept here and not in
+     the read cache, so NEO's own looks at the server (its 30-second refresh) stay fresh. A save
+     to an item lets go of its copy; a copy is handed to NEO's reads only as the item opens. */
+  const ahead = new Map();   // bookId -> { at, bundle }
+  const reading = new Map(); // bookId -> the request on its way
+  const handed = new Set();  // opened since: read again on closing (readAgain), not by the walk
+  let opening = 0;
+  const itemOf = (key) => (/^(?:meta|ch|aux|json|snap|snap-gone):([^/]+)/.exec(key || '') || [])[1];
+  window.addEventListener('goldfish-write', (e) => {
+    const id = itemOf(e.detail);
+    if (!id) return;
+    ahead.delete(id);
+    reading.delete(id); // (one on its way read the item before this save)
+  });
+
+  function readAhead(bookId) {
+    const on = reading.get(bookId);
+    if (on) return on.promise;
+    const entry = {};
+    entry.promise = rpc('readBookBundle', bookId).then((bundle) => {
+      if (reading.get(bookId) !== entry) return null;
+      if (bundle) ahead.set(bookId, { at: Date.now(), bundle });
+      return bundle;
+    }, () => null).finally(() => { if (reading.get(bookId) === entry) reading.delete(bookId); });
+    reading.set(bookId, entry);
+    return entry.promise;
+  }
+
+  let queue = [];
+  let walking = false;
+  async function readAllAhead(ids) {
+    queue = ids.filter((id) => typeof id === 'string');
+    if (walking) return;
+    walking = true;
     try {
-      const meta = await S.prime('readBookMeta', [bookId], 'meta:' + bookId);
-      if (!meta || !Array.isArray(meta.chapterOrder)) return;
-      S.prime('readJSON', [bookId, 'stickies', []], `json:${bookId}/stickies`);
-      S.prime('readJSON', [bookId, 'darlings', []], `json:${bookId}/darlings`);
-      for (const chId of meta.chapterOrder) {
-        if (typeof chId === 'string') S.prime('readChapter', [bookId, chId], `ch:${bookId}/${chId}`);
+      while (queue.length) {
+        // (a hidden tab or a book being opened comes first)
+        while (document.hidden || opening) await new Promise((r) => setTimeout(r, 500));
+        const id = queue.shift();
+        if (!ahead.has(id) && !handed.has(id)) await readAhead(id);
       }
-    } catch { /* opening reads it all the same */ }
+    } finally { walking = false; }
+  }
+
+  // An item is opening: its pieces go where NEO's reads will look (outbox.js: prime). From a
+  // copy read ahead that is at once; otherwise from one request, as the pieces arrive.
+  // Answers how old the copy was (ms), or null when it had to be asked for.
+  function primeItem(bookId) {
+    handed.add(bookId);
+    const kept = ahead.get(bookId);
+    ahead.delete(bookId);
+    const hand = (bundle) => {
+      if (!bundle) return;
+      const { meta, chapters, stickies, darlings } = bundle;
+      for (const [chId, html] of Object.entries(chapters || {})) S.prime('readChapter', [bookId, chId], `ch:${bookId}/${chId}`, Promise.resolve(html));
+      S.prime('readJSON', [bookId, 'stickies', []], `json:${bookId}/stickies`, Promise.resolve(stickies));
+      S.prime('readJSON', [bookId, 'darlings', []], `json:${bookId}/darlings`, Promise.resolve(darlings));
+      return meta;
+    };
+    if (kept) {
+      S.prime('readBookMeta', [bookId], 'meta:' + bookId, Promise.resolve(hand(kept.bundle)));
+      return Date.now() - kept.at;
+    }
+    // (the chapters are put in place before NEO hears the metadata that names them)
+    S.prime('readBookMeta', [bookId], 'meta:' + bookId, readAhead(bookId).then((bundle) => {
+      ahead.delete(bookId);
+      return hand(bundle);
+    }));
+    return null;
+  }
+
+  // the item closed: once its saves are on the server, it is read again for next time
+  async function readAgain(bookId) {
+    if (await S.settled(15000)) readAhead(bookId);
   }
 
   window.neo = {
@@ -272,7 +339,11 @@
 
     /* ---------- library ---------- */
     readLibrary: async () => {
-      const lib = await S.read('readLibrary', [], 'library');
+      let lib;
+      try { lib = await S.read('readLibrary', [], 'library'); } catch (err) {
+        window.GoldfishLibraryWait.failed();
+        throw err;
+      }
       primeShelves(lib);
       return lib;
     },
@@ -312,6 +383,7 @@
       try { gone = await rpc('deleteBook', bookId, recordings); }
       catch (err) { say((err && err.message) || 'Could not move the item to the Trash.'); return false; }
       window.dispatchEvent(new Event('goldfish-trash'));
+      ahead.delete(bookId);
       return gone;
     },
 
@@ -464,6 +536,14 @@
     usePocketLibrary: async () => false
   };
 
-  window.GoldfishBridge = { deliver, pick, download, say, prefetchBook };
+  window.GoldfishBridge = {
+    deliver, pick, download, say,
+    // books read ahead: see readAhead
+    ahead: {
+      prime: primeItem,
+      again: readAgain,
+      opening: (on) => { opening = Math.max(0, opening + (on ? 1 : -1)); },
+    },
+  };
 
 })();

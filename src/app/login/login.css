@@ -26,6 +26,10 @@ body:has(.gs-login--light) { background: #efede8; }
   --gs-accent-text: #7c5d26; --gs-danger-text: #a8412f;
 }
 .gs-login h1 { margin: 0 0 24px; font: 500 24px/32px var(--gs-font); letter-spacing: 0; color: var(--gs-text-strong); }
+/* the logo, in the variant for the room (studioLogo); on sign-in it is the page's title */
+.gs-login :is(.gs-login-brand img, img.gs-login-logo) { display: block; width: auto; height: 48px; }
+.gs-login img.gs-login-logo { margin: 0 0 24px; }
+.gs-login h1.gs-login-brand { margin-bottom: 32px; line-height: 0; }
 .gs-login form { gap: 16px; max-width: 360px; }
 .gs-login :is(.password, .username) { gap: 8px; font: inherit; }
 .gs-login :is(.password, .username) label,

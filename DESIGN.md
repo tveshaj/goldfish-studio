@@ -58,6 +58,9 @@ A 4px grid: `--gs-space-1` 4, `-2` 8, `-3` 12, `-4` 16, `-5` 24, `-6` 32, `-7` 4
 | `--gs-form` | 560 | A column of fields; also the hint's max width |
 | `--gs-dialog-tall` | 640 | A stable-height manager with a scrolling list and fixed footer |
 | `--gs-page-top` | 88 | Where a page's title sits, under the bar |
+| `--gs-cover-w` / `--gs-cover-h` | 104 × 150 | A book on the shelf (NEO's tile), for a placeholder standing in for one |
+| `--gs-spinner` | 24 | The spinner |
+| `--gs-logo-icon` / `--gs-logo` | 24 / 40 | The Goldfish icon in the studio's bar; the full logo's height |
 
 On touch screens (`@media (hover: none)`), the editor header grows to 48px and its targets to 44px, and it stays at full strength since there is no pointer to reveal it.
 
@@ -85,14 +88,15 @@ Two rooms share one set of role names. The dark room is `:root`; the light room 
 | Accent | `--gs-accent` (fills), `--gs-accent-text` (gold words), `--gs-on-accent` |
 | Danger | `--gs-danger` (fills), `--gs-danger-text`, `--gs-danger-edge`, `--gs-on-danger` |
 | Success | `--gs-success-text` |
+| Waiting | `--gs-placeholder` (where something is still on its way), `--gs-veil` (the room, see-through, over a busy screen) |
 
 ### Motion
 
-`--gs-fast` (120ms) for hover and press, `--gs-base` (200ms) for reveals, both on `--gs-ease`. Animate colour, opacity and transform only. Every transition is removed under `prefers-reduced-motion`.
+`--gs-fast` (120ms) for hover and press, `--gs-base` (200ms) for reveals, both on `--gs-ease`. Animate colour, opacity and transform only. Every transition is removed under `prefers-reduced-motion`. The two loops, a placeholder's breathing and the spinner's turn, stop too; their words still say what is happening.
 
 ### Layers
 
-`--gs-z-bar` < `--gs-z-header` < `--gs-z-panel` < `--gs-z-status` < `--gs-z-toast`. Use these, never a raw z-index.
+`--gs-z-bar` < `--gs-z-header` < `--gs-z-panel` < `--gs-z-busy` < `--gs-z-status` < `--gs-z-toast`. Use these, never a raw z-index.
 
 ## Components
 
@@ -166,9 +170,29 @@ A compact sticky strip of tab-like section jumps in `--gs-text-sm`, one step bel
 
 A 20px gold-tinted mark beside a name ("Active"). Square-cornered, never a pill.
 
+### Logo — `.gs-logo`
+
+The final artwork lives in `public/brand/`, each piece in two variants: `-on-dark` for the dark room, `-on-light` for the light one. Use the files as they are; never recolour or redraw them.
+
+| File | Use |
+|---|---|
+| `goldfish-icon-on-*.svg` | The tab icon, and the studio's bar (`.gs-logo--icon`, 24px, in the bar's gutter so the tabs keep the page title's edge) |
+| `goldfish-logo-on-*.svg` | Icon and words: the sign-in and set-up pages (48px), About in Settings and the editor (`.gs-logo`, 40px) |
+| `goldfish-word-on-*.svg` | The words alone, for a place that already shows the icon |
+
+- In the studio, `GoldfishAbout.logo(kind, label)` draws both variants and `components.css` shows the one for the room, so it follows the Studio preference as it changes. With a label it is `role="img"`; without one it is hidden from assistive technology, for a logo beside its own name.
+- The login and install pages pick the variant on the server from the same preference (`studioLogo` in `src/app/studio-appearance.ts`). On sign-in the logo is the `h1`, its alt the studio's name.
+- The tab icon follows the device's appearance (`prefers-color-scheme`), since it sits on the browser's own chrome.
+
 ### Key — `.gs-kbd`
 
 A 24px key cap for a keyboard shortcut: the field background, an edge border with a heavier bottom, sm medium type. It is drawn with `aria-hidden`; a `.visually-hidden` span beside it says the key's name ("Command Shift T"). The editor's ⌘/ sheet draws its keys the same way through `neo-theme.css`.
+
+### Waiting — `.gs-skeleton`, `.gs-spinner`, `.gs-busy`
+
+- `.gs-skeleton` stands in for something still loading, in its shape, and breathes by opacity until it is replaced. `--cover` is a shelf tile, `--line` a label. The Library draws its shelves this way while they are read (`library-wait.js`), with as many covers per shelf as were there last time; if the library cannot be read, a `.gs-empty` note says so.
+- `.gs-spinner` is a gold arc turning on an edge ring. It never stands alone: words beside it say what is happening.
+- `.gs-busy` is a see-through layer over the whole studio with a spinner and its words ("Opening “Title”…"), `role="status"`. It takes the clicks while the work finishes. Show it only when the wait is noticeable (after 150ms) and remove it however the work ends. Opening an item read ahead skips it.
 
 ### Dialog — `.gs-dialog`
 

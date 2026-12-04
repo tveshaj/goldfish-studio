@@ -163,6 +163,14 @@ async function readBookMeta(f: Files, bookId: string): Promise<Json | null> {
   return rebuilt;
 }
 
+// each chapter's words, a missing one as empty, as readChapter gives them
+async function readChapters(f: Files, bookId: unknown, chIds: unknown): Promise<Record<string, string>> {
+  if (!Array.isArray(chIds) || chIds.length > 5000) throw new LibraryError('Choose the chapters to read');
+  const ids = [...new Set(chIds.map(libName))];
+  const rows = await f.readAll(ids.map((c) => bookPath(bookId, 'chapters', c + '.html')));
+  return Object.fromEntries(ids.map((c) => [c, rows.get(bookPath(bookId, 'chapters', c + '.html'))?.content ?? '']));
+}
+
 // Lock the metadata before an item write so a deleted or migrated item cannot be recreated.
 async function requireItem(f: Files, bookId: unknown): Promise<string> {
   const id = libName(bookId);
@@ -435,6 +443,30 @@ export function createLibrary(backend: Backend) {
 
     readChapter: (bookId: unknown, chId: unknown) =>
       tx(async (f) => (await f.read(bookPath(bookId, 'chapters', libName(chId) + '.html')))?.content ?? ''),
+
+    // readChapter for each, in one go
+    readChapters: (bookId: unknown, chIds: unknown) => tx(async (f) => readChapters(f, bookId, chIds)),
+
+    // what opening a book reads (its metadata, chapters, stickies and darlings), in one go.
+    // null when the item needs readBookMeta's own answer: gone, or refused for conversion.
+    readBookBundle: (bookId: unknown) => tx(async (f) => {
+      const id = libName(bookId);
+      await f.lock(LIBRARY);
+      await f.lock(metaPath(id));
+      let meta: Json | null;
+      try { meta = await readBookMeta(f, id); } catch (err) {
+        if (err instanceof ArticleConversionRequiredError) return null;
+        throw err;
+      }
+      if (!meta) return null;
+      const order = Array.isArray(meta.chapterOrder) ? meta.chapterOrder.filter((c): c is string => typeof c === 'string') : [];
+      return {
+        meta,
+        chapters: await readChapters(f, id, order),
+        stickies: await readJSONFile(f, bookPath(id, 'stickies.json'), []),
+        darlings: await readJSONFile(f, bookPath(id, 'darlings.json'), []),
+      };
+    }),
 
     // `expected` is the text the window last read or wrote. When the stored
     // chapter holds something else, nothing is written and that text goes

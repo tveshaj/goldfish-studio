@@ -3,6 +3,7 @@
 // pieces that stand in for its desktop shell (public-src/studio). Modelled
 // on NEO's scripts/pocket-www.js, which does the same for NEO Pocket.
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -262,7 +263,8 @@ swap('<link rel="stylesheet" href="styles.css" />', [
   '  <meta name="theme-color" content="#191919" />',
   '  <script src="studio/appearance.js"></script>',
   '  <meta name="robots" content="noindex, nofollow" />',
-  '  <link rel="icon" href="/goldfish-studio.svg" type="image/svg+xml" />',
+  '  <link rel="icon" href="/brand/goldfish-icon-on-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />',
+  '  <link rel="icon" href="/brand/goldfish-icon-on-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />',
   '  <link rel="stylesheet" href="styles.css" />',
   '  <link rel="stylesheet" href="/site-fonts/faces.css" />',
   '  <link rel="stylesheet" href="studio/tokens.css" />',
@@ -276,8 +278,17 @@ swap('<link rel="stylesheet" href="styles.css" />', [
 swap('<script src="i18n.js"></script>', [
   '<script src="jszip.min.js"></script>',
   '<script src="i18n.js"></script>',
-  ...['build-info.js', 'outbox.js', 'web-bridge.js', 'editor-host.js', 'import-core.js', 'menu-core.js', 'dialog.js', 'import-dialog.js', 'presence.js', 'navigation.js', 'about.js', 'web-menu.js', 'page-meta.js', 'publish.js', 'trash.js', 'site-builder.js', 'admin.js'].map((f) => `<script src="studio/${f}"></script>`),
+  ...['library-wait.js', 'build-info.js', 'outbox.js', 'web-bridge.js', 'editor-host.js', 'import-core.js', 'menu-core.js', 'dialog.js', 'import-dialog.js', 'presence.js', 'navigation.js', 'about.js', 'web-menu.js', 'page-meta.js', 'publish.js', 'trash.js', 'site-builder.js', 'admin.js'].map((f) => `<script src="studio/${f}"></script>`),
 ].join('\n  '));
+// The host keeps /studio files for a week under fixed names, so each script and sheet the page
+// names carries its contents' hash: a deploy fetches exactly the files it changed. (Files NEO
+// loads by a path of its own, such as locales, fonts and dictionaries, change only with NEO.)
+html = html.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^"?#:]+\.(?:js|css))"/g, (whole, start, ref) => {
+  const file = ref.startsWith('/') ? path.join(root, 'public', ref) : path.join(out, ref);
+  if (!fs.existsSync(file)) throw changed(`index.html names ${ref}, which the build did not make`);
+  const hash = createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 10);
+  return `${start}${ref}?v=${hash}"`;
+});
 fs.writeFileSync(path.join(out, 'index.html'), html);
 
 console.log(`public/studio is ready: ${BRAND}, on NEO ${version}, ${Object.keys(spellLabels).length} dictionaries, ${locales.length} languages.`);

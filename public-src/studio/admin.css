@@ -14,6 +14,8 @@
 }
 body:has(#editor-view:not([hidden])) #goldfish-nav { display: none; }
 .sn-tabs, .sn-side { display: flex; align-items: center; gap: var(--gs-space-1); }
+/* the icon sits in the bar's gutter, so the tabs keep the page title's left edge */
+#goldfish-nav .sn-logo { margin: 0 calc(var(--gs-space-3) - var(--gs-space-1)) 0 calc(-1 * (var(--gs-logo-icon) + var(--gs-space-3))); }
 #goldfish-nav .sn-tabs a {
   display: inline-flex; align-items: center; height: var(--gs-control-sm); padding: 0 var(--gs-space-3);
   border: 0; border-radius: var(--gs-radius); background: none;
@@ -84,6 +86,7 @@ body:has(#editor-view[hidden]) #gs-status { top: 15px; right: var(--gs-space-4);
 /* ---------- Settings → About ---------- */
 
 .sa-about { max-width: var(--gs-form); }
+.sa-about .sa-about-logo { margin-bottom: var(--gs-space-5); }
 .sa-about-part + .sa-about-part { margin-top: var(--gs-space-6); padding-top: var(--gs-space-5); border-top: 1px solid var(--gs-line); }
 .sa-about :is(h3, h4) { margin: 0 0 var(--gs-space-2); font: var(--gs-medium) var(--gs-text-lg)/var(--gs-line-lg) var(--gs-font); color: var(--gs-text-strong); }
 .sa-about .sa-about-copy { margin: 0 0 var(--gs-space-3); font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); color: var(--gs-text); }
@@ -367,6 +370,7 @@ body:has(#editor-view[hidden]) #gs-status { top: 15px; right: var(--gs-space-4);
   .hb { grid-template-columns: 1fr; }
   .hb-form { padding-left: var(--gs-space-4); }
   #goldfish-nav { padding: 0 40px 0 var(--gs-space-3); gap: var(--gs-space-2); }
+  #goldfish-nav .sn-logo { margin: 0 var(--gs-space-1) 0 var(--gs-space-1); }
   #goldfish-nav .sn-tabs a { padding: 0 var(--gs-space-2); }
   .sn-side { gap: var(--gs-space-4); margin-right: 0; }
   .st-row { grid-template-columns: 1fr auto; }

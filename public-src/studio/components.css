@@ -243,6 +243,14 @@ button.gs-chip:hover, a.gs-chip:hover { border-color: var(--gs-edge-strong); col
   min-height: var(--gs-row); padding: var(--gs-space-2) 0; border-top: 1px solid var(--gs-line);
 }
 
+/* ---------- the Goldfish logo: both variants drawn, the room's one shown ---------- */
+
+.gs-logo { display: inline-flex; flex: none; height: var(--gs-logo); }
+.gs-logo--icon { height: var(--gs-logo-icon); }
+.gs-logo img { display: block; width: auto; height: 100%; }
+.gs-logo .gs-logo-on-light, body.light .gs-logo .gs-logo-on-dark { display: none; }
+body.light .gs-logo .gs-logo-on-light { display: block; }
+
 /* ---------- a mark on a name ---------- */
 
 .gs-badge {
@@ -307,6 +315,34 @@ button.gs-chip:hover, a.gs-chip:hover { border-color: var(--gs-edge-strong); col
 .gs-choice strong { font: var(--gs-medium) var(--gs-text-lg)/var(--gs-line-lg) var(--gs-font); color: var(--gs-text-strong); }
 .gs-choice span { font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); color: var(--gs-text-muted); }
 
+/* ---------- something on its way: a placeholder, a spinner, a busy screen ---------- */
+
+/* stands in for what is still loading; it breathes, by opacity, until it is replaced */
+.gs-skeleton {
+  display: block; border-radius: var(--gs-radius-sm); background: var(--gs-placeholder);
+  animation: gs-breathe 1.6s var(--gs-ease) infinite alternate;
+}
+.gs-skeleton--cover { width: var(--gs-cover-w); height: var(--gs-cover-h); flex-shrink: 0; border-radius: 3px 6px 6px 3px; }
+.gs-skeleton--line { width: 120px; height: var(--gs-line-sm); }
+@keyframes gs-breathe { from { opacity: 1; } to { opacity: 0.45; } }
+
+.gs-spinner {
+  display: inline-block; width: var(--gs-spinner); height: var(--gs-spinner); border-radius: 50%;
+  border: 2px solid var(--gs-edge); border-top-color: var(--gs-accent);
+  animation: gs-spin 0.8s linear infinite;
+}
+@keyframes gs-spin { to { transform: rotate(1turn); } }
+
+/* a see-through layer over a screen that is busy: it takes the clicks until the work is done */
+.gs-busy {
+  position: fixed; inset: 0; z-index: var(--gs-z-busy);
+  display: grid; place-content: center; justify-items: center; gap: var(--gs-space-3);
+  background: var(--gs-veil); color: var(--gs-text-strong); cursor: progress;
+  font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  animation: gs-appear var(--gs-base) var(--gs-ease);
+}
+@keyframes gs-appear { from { opacity: 0; } }
+
 /* ---------- the foot of a page with changes to save ---------- */
 
 .gs-savebar {
@@ -326,4 +362,6 @@ button.gs-chip:hover, a.gs-chip:hover { border-color: var(--gs-edge-strong); col
   .gs-btn, .gs-icon-btn, .gs-tab, .gs-chip, .gs-choice,
   .gs-switch input[type="checkbox"], .gs-switch input[type="checkbox"]::before { transition: none; }
   .gs-btn:active:not(:disabled) { transform: none; }
+  /* still, and the words say what is happening */
+  .gs-skeleton, .gs-spinner, .gs-busy { animation: none; }
 }

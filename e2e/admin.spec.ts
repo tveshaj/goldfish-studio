@@ -291,6 +291,8 @@ test('Settings About presents Goldfish and opens the complete license', async ({
   await tab(page, 'Settings', 'About');
   const about = page.locator('.sa-about');
   await expect(page.locator(`${view} h3`)).toHaveText('Goldfish Studio');
+  await expect(about.locator('.sa-about-logo .gs-logo-on-dark')).toBeVisible();
+  await expect(about.locator('.sa-about-logo')).toHaveAttribute('aria-hidden', 'true');
   await expect(about.locator('h4')).toHaveText(['License', 'Credits']);
   await expect(about).toContainText('Goldfish is a publishing system for writers');
   await expect(about).toContainText('Goldfish Studio is open source under the MIT license.');
@@ -451,8 +453,9 @@ test('studio appearance is saved per browser across setup, sign-in and the edito
   await expect(page.locator('body')).toHaveClass(/light/);
   const studioHtml = await (await page.request.get('/studio/')).text();
   expect(studioHtml).toContain('studio/appearance.js');
-  expect(studioHtml).toContain('href="styles.css"');
-  expect(studioHtml.indexOf('studio/appearance.js')).toBeLessThan(studioHtml.indexOf('href="styles.css"'));
+  // (the build adds ?v=<hash> to each file's address)
+  expect(studioHtml).toContain('href="styles.css?v=');
+  expect(studioHtml.indexOf('studio/appearance.js')).toBeLessThan(studioHtml.indexOf('href="styles.css?v='));
   await site.reload();
   await expect(site.locator('body')).toHaveCSS('background-color', siteBackground);
   await site.close();
@@ -476,15 +479,22 @@ test('studio appearance is saved per browser across setup, sign-in and the edito
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login/);
   await expect(page.locator('.gs-login')).toHaveClass(/gs-login--light/);
+  await expect(page.locator('.gs-login h1 img')).toHaveAttribute('src', '/brand/goldfish-logo-on-light.svg');
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(239, 237, 232)');
   await signIn(page);
   await tab(page, 'Settings', 'Options');
   await expect(dark).not.toBeChecked();
+  const barLogo = (room: string) => page.locator(`#goldfish-nav .sn-logo .gs-logo-on-${room}`);
+  await expect(page.locator('#goldfish-nav .sn-logo')).toHaveAccessibleName('Goldfish Studio');
+  await expect(barLogo('light')).toBeVisible();
+  await expect(barLogo('dark')).toBeHidden();
   await page.getByRole('button', { name: 'Reset to defaults' }).click();
   await expect(dark).toBeChecked();
   await expect(page.locator('body')).toHaveClass(/light/);
   await save.click();
   await expect(page.locator('body')).not.toHaveClass(/light/);
+  await expect(barLogo('dark')).toBeVisible();
+  await expect(barLogo('light')).toBeHidden();
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('body')).not.toHaveClass(/light/);

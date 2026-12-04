@@ -51,6 +51,11 @@
   --gs-dialog-tall: 640px;
   --gs-gutter: 60px;      /* a page's side margin (the shelf's own) */
   --gs-page-top: 88px;    /* a page's title sits here: under the bar, where the shelf's does */
+  --gs-cover-w: 104px;    /* a book on the shelf (NEO's tile), for what stands in for one */
+  --gs-cover-h: 150px;
+  --gs-spinner: 24px;
+  --gs-logo-icon: 24px;   /* the Goldfish icon in the studio's bar */
+  --gs-logo: 40px;        /* the full Goldfish logo's height (About) */
 
   /* ---- shapes ---- */
   --gs-radius-sm: 4px;    /* chips, small marks */
@@ -89,6 +94,8 @@
   --gs-danger-edge: #6b3a34;
   --gs-success-text: #8fbf93;
   --gs-backdrop: rgba(0, 0, 0, 0.6);
+  --gs-veil: rgba(25, 25, 25, 0.55);  /* the room, see-through: over a screen that is busy */
+  --gs-placeholder: rgba(255, 255, 255, 0.07);  /* where something is still on its way */
   --gs-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
   --gs-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
   --gs-shadow-3: 0 24px 64px rgba(0, 0, 0, 0.55);
@@ -97,6 +104,7 @@
   --gs-z-bar: 800;
   --gs-z-header: 850;
   --gs-z-panel: 950;
+  --gs-z-busy: 1990;
   --gs-z-status: 1998;
   --gs-z-toast: 2100;
 }
@@ -124,6 +132,8 @@ body.light {
   --gs-danger-edge: #e2b9b0;
   --gs-success-text: #3d7a43;
   --gs-backdrop: rgba(60, 55, 45, 0.28);
+  --gs-veil: rgba(239, 237, 232, 0.6);
+  --gs-placeholder: rgba(60, 55, 45, 0.09);
   --gs-shadow-1: 0 1px 2px rgba(60, 55, 45, 0.12);
   --gs-shadow-2: 0 8px 24px rgba(60, 55, 45, 0.16);
   --gs-shadow-3: 0 24px 64px rgba(60, 55, 45, 0.2);

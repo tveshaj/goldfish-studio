@@ -10,6 +10,7 @@ A web CMS for one writer, in the family of WordPress and Ghost: a studio (`/stud
 | The editor and Library shelf | `vendor/neo` (vendored NEO, MIT) |
 | Public website | `src/app/_site`, `src/app/[...path]`, `src/themes.ts`, site part of `src/app/globals.css` |
 | Login | `src/app/login/` (Next, own scoped `login.css`) |
+| Brand logos (final artwork, `-on-dark` / `-on-light`) | `public/brand/` |
 | Server logic and API | `src/server/`, `src/app/api/` |
 | Tests | `tests/` (vitest), `e2e/` (Playwright, Chromium + WebKit) |
 
@@ -36,6 +37,8 @@ Read [DESIGN.md](DESIGN.md) before touching any studio CSS or any JS that builds
 ## Generated files
 
 `public/studio/` and `public/site-fonts/` are build output. Edit `public-src/studio/` and rebuild with `pnpm build:studio` (also run by `dev` and `build`).
+
+Hosts may cache `/studio/` files for days under their names, so the build adds `?v=<content hash>` to every script and sheet `index.html` names. Files NEO loads by its own fixed paths (locales, fonts, dictionaries, the spellcheck worker) carry no hash: after updating the NEO snapshot, purge the host's cache.
 
 ## Checks
 

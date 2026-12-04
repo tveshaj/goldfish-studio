@@ -246,3 +246,78 @@ test('a stalled presence check does not indefinitely block opening an item', asy
     release();
   }
 });
+
+// the library RPC's method, for holding back one kind of read
+const rpcMethod = (request: { postDataJSON(): unknown }) => {
+  try { return (request.postDataJSON() as { method?: string }).method; } catch { return undefined; }
+};
+
+test('placeholder covers stand in until the shelves are read, and keep the shelves\' shape', async ({ page }) => {
+  await signIn(page);
+  await firstRun(page);
+  await newBook(page, 'Placeholder one');
+  await page.locator('#back-to-shelf').click();
+  await newBook(page, 'Placeholder two');
+  await page.locator('#back-to-shelf').click();
+  await expect(page.locator('#shelves .book')).toHaveCount(2);
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/api/gf-studio/library/rpc', async (route) => {
+    if (rpcMethod(route.request()) === 'readLibrary') await held;
+    await route.continue();
+  });
+  await page.reload();
+  await expect(page.locator('#shelves .gs-skeleton--cover')).toHaveCount(2);
+  await expect(page.locator('#shelves')).toHaveAttribute('aria-busy', 'true');
+  release();
+  await expect(page.locator('#shelves .book')).toHaveCount(2);
+  await expect(page.locator('#shelves .gs-skeleton')).toHaveCount(0);
+  await expect(page.locator('#shelves')).not.toHaveAttribute('aria-busy', 'true');
+});
+
+test('an item not yet read shows the opening layer, and a second click opens it once', async ({ page }) => {
+  await signIn(page);
+  await firstRun(page);
+  await newArticle(page, 'Slow to open');
+  await page.keyboard.type('Here at last.');
+  await expect.poll(async () => (await bookOnServer(page)).chapters.join(' ')).toContain('Here at last.');
+  await page.locator('#back-to-shelf').click();
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  let wholeReads = 0;
+  await page.route('**/api/gf-studio/library/rpc', async (route) => {
+    if (rpcMethod(route.request()) === 'readBookBundle') { wholeReads++; await held; }
+    await route.continue();
+  });
+  await page.reload();
+  await expect(page.locator('#shelves .book')).toHaveCount(1);
+  const tile = await page.locator('.book').first().boundingBox();
+  await page.locator('.book').first().click();
+  const layer = page.locator('.gs-busy');
+  await expect(layer).toBeVisible();
+  await expect(layer).toContainText('Opening “Slow to open”…');
+  // (the layer takes a second click where the cover was)
+  await page.mouse.click(tile!.x + tile!.width / 2, tile!.y + tile!.height / 2);
+  release();
+  await expect(body(page)).toContainText('Here at last.');
+  await expect(layer).toHaveCount(0);
+  expect(wholeReads).toBe(1);
+});
+
+test('an item read ahead opens without the layer and without reading its chapters again', async ({ page }) => {
+  await signIn(page);
+  await firstRun(page);
+  await newBook(page, 'Read ahead');
+  await page.keyboard.type('Already here.');
+  await expect.poll(async () => (await bookOnServer(page)).chapters.join(' ')).toContain('Already here.');
+  await page.locator('#back-to-shelf').click();
+  const readAhead = page.waitForResponse((r) => r.url().includes('/library/rpc') && rpcMethod(r.request()) === 'readBookBundle');
+  await page.reload();
+  await readAhead;
+  const after: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('/library/rpc')) after.push(String(rpcMethod(r))); });
+  await page.locator('.book').first().click();
+  await expect(body(page)).toContainText('Already here.');
+  await expect(page.locator('.gs-busy')).toHaveCount(0);
+  expect(after.filter((m) => ['readBookBundle', 'readChapter', 'readBookMeta'].includes(m))).toEqual([]);
+});

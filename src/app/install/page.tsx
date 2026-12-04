@@ -3,14 +3,14 @@ import { notFound } from 'next/navigation';
 import { hasAccount } from '@/server/account';
 import brand from '@/brand.json';
 import { install } from './actions';
-import { studioAppearance, studioViewport } from '../studio-appearance';
+import { studioAppearance, studioIcons, studioLogo, studioViewport } from '../studio-appearance';
 import '../login/login.css';
 
 export const dynamic = 'force-dynamic';
 export const generateViewport = studioViewport;
 export const metadata: Metadata = {
   title: { absolute: `Set up — ${brand.name}` }, robots: { index: false, follow: false },
-  icons: { icon: { url: '/goldfish-studio.svg', type: 'image/svg+xml' } },
+  icons: studioIcons,
 };
 
 const ERRORS: Record<string, string> = {
@@ -26,6 +26,7 @@ export default async function InstallPage({ searchParams }: { searchParams: Prom
   return (
     <div className={`page gs-login gs-install gs-login--${appearance}`}>
       <main>
+        <img className="gs-login-logo" src={studioLogo(appearance)} alt="" width={162} height={48} />
         <h1>Set up {brand.name}</h1>
         <p>Create the administrator account for this studio.</p>
         <form action={install}>
