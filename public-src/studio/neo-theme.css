@@ -1,0 +1,280 @@
+/* NEO's editor and shelf (vendor/neo, MIT) fitted into the studio: where its panes sit
+   under the studio's header, what of the desktop app stays away on the web, and the
+   shelf laid out as a page of the studio. The studio's own pieces never borrow from here.
+   Loaded after every other studio sheet. */
+
+/* ---------- the editor ---------- */
+
+/* a tab has no window to drag by, and names the open book itself */
+#dragstrip { display: none; }
+
+/* the panes start below the studio's header (web-menu.css), unless the writer is in focus mode */
+body:not(.focus-mode) #editor-view { top: var(--gs-header-height); }
+body:not(.focus-mode) #nav-pane, body:not(.focus-mode) #side-pane { top: calc(var(--gs-header-height) / var(--ui-zoom, 1)); }
+body:not(.focus-mode) #nav-hotzone, body:not(.focus-mode) #side-hotzone { top: var(--gs-header-height); }
+
+/* an article is one piece: no Chapters pane, no Outline, no chapter cards beside the page (publish.js) */
+#editor-view.goldfish-article #nav-pane, #editor-view.goldfish-article #nav-hotzone, #editor-view.goldfish-article #side-cards,
+#editor-view.goldfish-article #tabs .tab[data-tab="outline"] { display: none; }
+
+/* changes not yet on the site: a dot by the chapter (publish.js marks it) */
+#nav-list .nav-item { position: relative; }
+#nav-list .nav-item::before {
+  position: absolute; left: 6px; top: 15px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+}
+
+/* The editor's controls are studio UI; the paper and its writing keep their own fonts and colours. */
+#editor-view :is(#nav-pane, #side-pane, #bottombar, #searchbar) {
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  color: var(--gs-text);
+}
+#editor-view :is(#nav-pane, #side-pane) {
+  padding-top: var(--gs-space-4); background: var(--gs-surface); border-color: var(--gs-line);
+}
+#editor-view :is(#nav-head, #side-head, .side-cards-title) {
+  color: var(--gs-text-muted); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  letter-spacing: 0; text-transform: none;
+}
+#editor-view :is(#nav-pin, #side-pin) {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--gs-control-sm); height: var(--gs-control-sm); padding: 0; border: 0;
+  border-radius: var(--gs-radius); background: transparent; color: var(--gs-text-muted); font-size: 0;
+}
+#editor-view :is(#nav-pin, #side-pin):hover { background: var(--gs-hover); color: var(--gs-text-strong); }
+#editor-view :is(#nav-pin, #side-pin)[aria-pressed="true"] { color: var(--gs-accent-text); }
+#editor-view #side-pin { top: var(--gs-space-4); }
+#editor-view :is(#nav-pin, #side-pin)::before, #editor-view :is(#search-prev, #search-next, #search-close, #zoom-in, #zoom-out)::before,
+#editor-view #nav-add > span:first-child::before, #editor-view .ng-plus::before {
+  content: ""; display: block; width: var(--gs-icon); height: var(--gs-icon); flex: none;
+  background: currentColor; -webkit-mask: var(--gs-editor-icon) center / contain no-repeat;
+  mask: var(--gs-editor-icon) center / contain no-repeat; forced-color-adjust: none;
+}
+#editor-view :is(#nav-pin, #side-pin) { --gs-editor-icon: url("/studio/icons/pin.svg"); }
+#editor-view #nav-pane .nav-item { padding: var(--gs-space-2) var(--gs-space-4); border-left-color: transparent; }
+#editor-view #nav-pane .nav-item.in-part { padding-left: var(--gs-space-6); }
+#editor-view #nav-pane .nav-item:hover { background: var(--gs-hover); }
+#editor-view #nav-pane .nav-item.current { border-left-color: var(--gs-accent); }
+#editor-view #nav-pane .n-row { color: var(--gs-text); font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); }
+#editor-view #nav-pane .nav-item:is(:hover, .current) .n-row { color: var(--gs-text-strong); }
+#editor-view #nav-pane .n-words, #editor-view #nav-pane .nav-note {
+  color: var(--gs-text-muted); font: var(--gs-regular) var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font);
+}
+#editor-view #nav-pane .nav-note:empty::before { color: var(--gs-text-faint); }
+#editor-view #nav-pane .nav-note:focus { color: var(--gs-text-strong); }
+#editor-view #nav-pane .nav-item:is(.nav-page, .kind-part) .n-label { font: inherit; letter-spacing: 0; text-transform: none; }
+#editor-view #nav-add, #editor-view .loose-add {
+  display: flex; justify-content: center; align-items: center; gap: var(--gs-space-2);
+  min-height: var(--gs-control-sm); padding: 0 var(--gs-space-3);
+  border: 1px solid var(--gs-edge); border-radius: var(--gs-radius); background: transparent;
+  color: var(--gs-text); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+#editor-view :is(#nav-add, .loose-add):hover { background: var(--gs-hover); border-color: var(--gs-edge-strong); color: var(--gs-text-strong); }
+#editor-view #nav-add > span:first-child { --gs-editor-icon: url("/studio/icons/plus.svg"); display: flex; align-items: center; font-size: 0; }
+#editor-view .ng-plus { --gs-editor-icon: url("/studio/icons/plus.svg"); display: flex; align-items: center; justify-content: center; color: var(--gs-text-muted); font-size: 0; }
+#editor-view #side-cards { gap: var(--gs-space-2); }
+#editor-view .side-cards-title { display: flex; align-items: center; min-height: var(--gs-control-sm); }
+#editor-view #side-head { min-height: var(--gs-control-sm); padding-bottom: 0; margin-bottom: var(--gs-space-3); }
+#editor-view :is(.side-card, .sticky) {
+  background: var(--gs-raised); border-color: var(--gs-edge); border-radius: var(--gs-radius);
+  color: var(--gs-text); padding: var(--gs-space-3);
+}
+#editor-view .sticky.unresolved { border-left-color: var(--gs-danger); }
+#editor-view :is(.side-card-head, .sticky .s-ch) {
+  color: var(--gs-text-muted); font: var(--gs-medium) var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font);
+  letter-spacing: 0; text-transform: none;
+}
+#editor-view .side-card-head:is(:hover, :focus-visible) { color: var(--gs-text-strong); }
+#editor-view :is(.side-card textarea, .sticky textarea) { color: var(--gs-text); font: var(--gs-text-md)/var(--gs-line-md) var(--gs-font); }
+#editor-view :is(.side-card textarea, .sticky textarea)::placeholder { color: var(--gs-text-faint); }
+#editor-view :is(.stickies-empty, .loose-tip, .sticky .s-actions button) { color: var(--gs-text-muted); font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); }
+#editor-view #bottombar { background: var(--gs-surface); border-color: var(--gs-line); }
+#editor-view #tabs { gap: var(--gs-space-5); }
+#editor-view #tabs .tab {
+  display: inline-flex; align-items: center; height: var(--gs-control-sm); margin: 0; padding: 0;
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none;
+  color: var(--gs-text-muted); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+#editor-view #tabs .tab:hover { color: var(--gs-text-strong); }
+#editor-view #tabs .tab.active { color: var(--gs-text-strong); border-bottom-color: var(--gs-accent); }
+#editor-view #tabs .tab.drag-over { background: var(--gs-selected); }
+#editor-view #counters { gap: var(--gs-space-4); color: var(--gs-text-muted); font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); }
+#editor-view #counters span:hover, #editor-view #zoom-control button:hover { color: var(--gs-text-strong); }
+#editor-view #zoom-control :is(#zoom-in, #zoom-out) { display: inline-flex; align-items: center; justify-content: center; font-size: 0; }
+#editor-view #zoom-in { --gs-editor-icon: url("/studio/icons/plus.svg"); }
+#editor-view #zoom-out { --gs-editor-icon: url("/studio/icons/minus.svg"); }
+
+/* Find stays within the viewport and clears the header, including in focus mode. */
+#editor-view #searchbar {
+  top: calc(var(--gs-header-height) + var(--gs-space-2)); max-width: calc(100vw - var(--gs-space-4)); flex-wrap: wrap;
+  gap: var(--gs-space-2); padding: var(--gs-space-2); background: var(--gs-raised);
+  border-color: var(--gs-edge); border-radius: var(--gs-radius-lg); box-shadow: var(--gs-shadow-2);
+}
+body.focus-mode #editor-view #searchbar { top: var(--gs-space-2); }
+#editor-view #searchbar input {
+  width: min(170px, calc(50vw - var(--gs-space-5))); height: var(--gs-control-sm); padding: 0 var(--gs-space-3);
+  background: var(--gs-field); border: 1px solid var(--gs-edge); border-radius: var(--gs-radius);
+  color: var(--gs-text-strong); font: inherit;
+}
+#editor-view #searchbar input:focus { border-color: var(--gs-accent); }
+#editor-view #searchbar button {
+  min-height: var(--gs-control-sm); padding: 0 var(--gs-space-2); border: 1px solid var(--gs-edge);
+  border-radius: var(--gs-radius); color: var(--gs-text); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+#editor-view #searchbar button:hover { background: var(--gs-hover); border-color: var(--gs-edge-strong); color: var(--gs-text-strong); }
+#editor-view #searchbar :is(#search-prev, #search-next, #search-close) { display: inline-flex; align-items: center; justify-content: center; width: var(--gs-control-sm); padding: 0; font-size: 0; }
+#editor-view #search-prev { --gs-editor-icon: url("/studio/icons/arrow-up.svg"); }
+#editor-view #search-next { --gs-editor-icon: url("/studio/icons/arrow-down.svg"); }
+#editor-view #search-close { --gs-editor-icon: url("/studio/icons/x.svg"); }
+#editor-view #search-count { color: var(--gs-text-muted); font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); }
+#editor-view :is(button, input, textarea, .tab, .side-card-head):focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+body.bright #editor-view :is(.n-words, .nav-note, .stickies-empty, .sticky .s-ch, .sticky .s-actions button) { color: var(--gs-text); }
+@media (forced-colors: active) {
+  #editor-view #nav-pane .nav-item.current { border-left-color: Highlight; }
+}
+@media (max-width: 640px) {
+  #editor-view #bottombar { gap: var(--gs-space-2); overflow-x: auto; }
+  #editor-view #tabs { flex: 0 0 auto; gap: var(--gs-space-2); }
+  #editor-view #counters { flex: 0 0 auto; gap: var(--gs-space-2); }
+}
+@media (hover: none) {
+  #editor-view :is(#nav-pin, #side-pin, #searchbar button) { min-width: 44px; min-height: 44px; }
+  #editor-view :is(.side-cards-title, #side-head) { min-height: 44px; }
+  #editor-view #bottombar { opacity: 1; }
+}
+
+/* NEO's editor-created menus and dialogs are fitted without changing their markup or handlers. */
+body:has(#editor-view:not([hidden])) > :is(.pop-menu, .spell-menu) {
+  background: var(--gs-raised); border-color: var(--gs-edge); border-radius: var(--gs-radius-lg);
+  box-shadow: var(--gs-shadow-2); color: var(--gs-text);
+  font: var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+body:has(#editor-view:not([hidden])) > :is(.pop-menu, .spell-menu) button { color: var(--gs-text); font: inherit; }
+body:has(#editor-view:not([hidden])) > :is(.pop-menu, .spell-menu) button:is(:hover, :focus-visible):not(:disabled) { background: var(--gs-hover); color: var(--gs-text-strong); }
+body:has(#editor-view:not([hidden])) > .pop-menu button:disabled { color: var(--gs-text-faint); }
+body:has(#editor-view:not([hidden])) > .pop-menu button.danger { color: var(--gs-danger-text); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts):not(.font-picker) { background: var(--gs-backdrop); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal {
+  background: var(--gs-raised); border-color: var(--gs-edge); border-radius: var(--gs-radius-xl);
+  color: var(--gs-text); box-shadow: var(--gs-shadow-3);
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal h2 {
+  color: var(--gs-text-strong); font: var(--gs-medium) var(--gs-text-xl)/var(--gs-line-xl) var(--gs-font);
+}
+/* Some engine dialogs set their heading size inline. */
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal h2[style] { font-size: var(--gs-text-xl) !important; }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal p { font: var(--gs-text-md)/var(--gs-line-md) var(--gs-font); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+  background: var(--gs-field); border: 1px solid var(--gs-edge); border-radius: var(--gs-radius);
+  color: var(--gs-text-strong); font: var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select) { min-height: var(--gs-control-sm); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal input[type="checkbox"] { width: var(--gs-check); height: var(--gs-check); accent-color: var(--gs-accent); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal :is(input, select, textarea, button):focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal :is(.btn-gold, .btn-quiet) {
+  min-height: var(--gs-control); padding: 0 var(--gs-space-4); border: 1px solid transparent; border-radius: var(--gs-radius);
+  font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal .btn-gold { background: var(--gs-accent); color: var(--gs-on-accent); font-weight: var(--gs-strong); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal .btn-quiet { background: transparent; color: var(--gs-text-muted); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal .btn-quiet:hover { background: var(--gs-hover); color: var(--gs-text-strong); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal :is(.fr-choice, .fr-font) {
+  background: var(--gs-field); border-color: var(--gs-edge); border-radius: var(--gs-radius);
+  color: var(--gs-text);
+}
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal :is(.fr-choice, .fr-font):hover { border-color: var(--gs-edge-strong); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal :is(.fr-choice, .fr-font).sel {
+  border-color: var(--gs-accent); background: var(--gs-selected); color: var(--gs-text-strong);
+}
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal .fr-choice strong { color: var(--gs-text-strong); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal .fr-choice span { color: var(--gs-text-muted); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal .fr-choice.danger { border-color: var(--gs-danger-edge); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .modal .fr-choice.danger strong { color: var(--gs-danger-text); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .options-modal :is(h3, .opt-label) {
+  color: var(--gs-text); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  letter-spacing: 0; text-transform: none;
+}
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .options-modal .opt-desc {
+  color: var(--gs-text-muted); font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font);
+}
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .options-modal .opt-row:hover { background: var(--gs-hover); }
+:is(body:has(#editor-view:not([hidden])) > .modal-backdrop, body > #keyboard-shortcuts) .options-modal .btn-link { color: var(--gs-accent-text); }
+
+/* painted covers need the desktop's own key store: its switch stays out of Options */
+.options-modal .opt-row:has([data-opt="feature:covers"]) { display: none; }
+body:has(#editor-view:not([hidden])) > .modal-backdrop .options-modal section { border-bottom-color: var(--gs-line); }
+body:has(#editor-view:not([hidden])) > .modal-backdrop .options-modal .opt-steps button:not(.btn-link) {
+  border-color: var(--gs-edge); border-radius: var(--gs-radius-sm); background: var(--gs-field); color: var(--gs-text-strong);
+}
+
+/* The keyboard shortcuts reference (menu.js: showHelp). ⌘/ opens it on the shelf and Site and
+   Settings too, so it is fitted wherever it shows; its keys look like Settings → Shortcuts' .gs-kbd. */
+#keyboard-shortcuts .shortcuts-modal { box-shadow: var(--gs-shadow-3); }
+#keyboard-shortcuts :is(.shortcuts-header, .shortcuts-footer) { border-color: var(--gs-line); }
+#keyboard-shortcuts .shortcuts-section h3 { color: var(--gs-text-strong); font: var(--gs-medium) var(--gs-text-lg)/var(--gs-line-lg) var(--gs-font); }
+#keyboard-shortcuts .shortcut-row { border-bottom-color: var(--gs-line); color: var(--gs-text-strong); font: var(--gs-text-md)/var(--gs-line-md) var(--gs-font); }
+#keyboard-shortcuts .shortcut-row small { color: var(--gs-text-muted); font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); }
+#keyboard-shortcuts :is(.shortcut-or, .shortcuts-footer span) { color: var(--gs-text-muted); font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); }
+#keyboard-shortcuts .shortcut-row kbd {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 var(--gs-space-2);
+  border: 1px solid var(--gs-edge); border-bottom-width: 2px; border-radius: var(--gs-radius-sm);
+  background: var(--gs-field); color: var(--gs-text-strong); font: var(--gs-medium) var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font);
+}
+#keyboard-shortcuts .shortcuts-content:focus-visible { outline: var(--gs-focus); outline-offset: -2px; }
+#keyboard-shortcuts .shortcuts-content::-webkit-scrollbar-thumb { background: var(--gs-edge-strong); }
+
+/* ---------- the shelf ---------- */
+
+/* the shelf's header as a studio page's: its title as .sa-page h2, its buttons as small
+   secondary ones (components.css); the way to the Trash after them, in words */
+#shelf-header { align-items: center; gap: var(--gs-space-4); margin-bottom: var(--gs-space-6); }
+#shelf-header h1 { font: var(--gs-medium) var(--gs-text-2xl)/var(--gs-line-2xl) var(--gs-font); letter-spacing: 0; color: var(--gs-text-strong); }
+.shelf-header-right { gap: var(--gs-space-2); font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); }
+#author-chip { margin-right: var(--gs-space-2); color: var(--gs-text-muted); font-size: var(--gs-text-md); }
+#author-chip:hover { color: var(--gs-text-strong); }
+#shelf-header .shelf-header-right > :is(#import-btn, #add-shelf-btn) {
+  display: inline-flex; align-items: center; gap: var(--gs-space-1); height: var(--gs-control-sm); padding: 0 var(--gs-space-3);
+  border: 1px solid var(--gs-edge); border-radius: var(--gs-radius); background: transparent;
+  color: var(--gs-text); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  transition: border-color var(--gs-fast) var(--gs-ease), color var(--gs-fast) var(--gs-ease);
+}
+#shelf-header .shelf-header-right > :is(#import-btn, #add-shelf-btn):hover { border-color: var(--gs-edge-strong); background: var(--gs-hover); color: var(--gs-text-strong); }
+#shelf-header #goldfish-trash-link { height: var(--gs-control-sm); margin-left: var(--gs-space-4); }
+.shelf-header-right > button:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+#shelf-header :is(#import-btn, #add-shelf-btn) > span:first-child,
+#shelves :is(.shelf-grip, .new-book, .gp-plus, .ps-plus) { font-size: 0; }
+#shelf-header :is(#import-btn, #add-shelf-btn) > span:first-child { display: flex; align-items: center; }
+#shelf-header :is(#import-btn, #add-shelf-btn) > span:first-child::before,
+#shelves :is(.shelf-grip, .new-book, .gp-plus, .ps-plus)::before {
+  content: ""; display: inline-block; width: var(--gs-icon); height: var(--gs-icon);
+  background: currentColor; -webkit-mask: var(--gs-shelf-icon) center / contain no-repeat;
+  mask: var(--gs-shelf-icon) center / contain no-repeat; forced-color-adjust: none;
+}
+#shelf-header #import-btn > span:first-child { --gs-shelf-icon: url("/studio/icons/download.svg"); }
+#shelf-header #add-shelf-btn > span:first-child, #shelves :is(.new-book, .gp-plus, .ps-plus) { --gs-shelf-icon: url("/studio/icons/plus.svg"); }
+#shelves .shelf-grip { --gs-shelf-icon: url("/studio/icons/grip-vertical.svg"); }
+#shelves .new-book::before { width: var(--gs-space-5); height: var(--gs-space-5); }
+#shelves .ps-plus::before { width: var(--gs-space-3); height: var(--gs-space-3); vertical-align: middle; }
+
+/* a shelf's name as a group's label (no capitals, no tracking), its grip hung in the margin
+   so the name starts where the title does */
+#shelves .shelf-label { font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); letter-spacing: 0; text-transform: none; color: var(--gs-text-muted); }
+#shelves .shelf-grip { display: inline-block; width: 12px; margin: 0 var(--gs-space-2) 0 -20px; text-align: center; }
+
+/* the shelf starts below the studio's bar (admin.css) */
+#bookshelf-view { padding-top: var(--gs-page-top); }
+
+/* one view at a time: the shelves, or a page of the studio (admin.css) */
+#bookshelf-view:not([data-view="library"]) > #shelf-header,
+#bookshelf-view:not([data-view="library"]) > #shelves { display: none; }
+#shelf-header { max-width: var(--gs-column); margin-inline: auto; }
+/* (NEO zooms the shelves; the width is in unzoomed px) */
+#shelves { max-width: calc(var(--gs-column) / var(--shelf-zoom, 1)); margin-inline: auto; }
+
+/* NEO pads the foot of the shelf by 80px; on a page with a save bar the bar is the foot */
+#bookshelf-view:has(.sg, .hb) { padding-bottom: 0; }
+
+@media (max-width: 640px) {
+  #bookshelf-view { padding-left: 20px; padding-right: 20px; }
+}

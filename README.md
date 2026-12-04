@@ -1,0 +1,226 @@
+# Goldfish Studio
+
+> **v1.0.0-beta.1: pre-launch beta.** Goldfish is usable and under active development. Expect rough edges, keep your own backups, and please [share feedback](#feedback). See the [release notes](https://github.com/tveshaj/goldfish-studio/releases/tag/v1.0.0-beta.1).
+
+Goldfish is an open-source publishing system for writers: a studio for your work and a website for your readers, together in one place.
+
+Write and organise books and articles in the studio, decide what to publish, and shape the site where readers find them. Goldfish brings the writing workspace, publishing tools and public website together as one application.
+
+Built by [tveshaj.com](https://tveshaj.com).
+
+## What you can do
+
+- **Write and organise:** keep books and articles in a library, arrange books into chapters, and use the editor for writing.
+- **Publish on your terms:** keep drafts separate from published pages, preview your work, and publish articles or books chapter by chapter.
+- **Make the site yours:** build a home page, choose and preview a theme, and manage site settings.
+- **Read and share:** a compact reading header keeps navigation and sharing close; draft previews share only an existing published page.
+- **Help readers discover your work:** organise publications with categories and tags, and manage search and sharing details, feeds and redirects.
+- **Keep a copy of your work:** create or download library backups and import compatible library ZIP archives.
+
+## Feedback
+
+This is a beta, and feedback shapes what comes next. Useful things to report:
+
+- **Bugs:** what you did, what you expected, what happened instead, and your browser and device. Screenshots help.
+- **Confusion:** anything that took more than one try to find or understand.
+- **Ideas:** what you wanted to do but couldn't.
+
+Report them as [GitHub issues](https://github.com/tveshaj/goldfish-studio/issues). Check open issues first and add to an existing one if it fits. Never include passwords, connection strings or other secrets in an issue.
+
+Report security problems privately instead, through [Report a vulnerability](https://github.com/tveshaj/goldfish-studio/security/advisories/new), so they can be fixed before they are public.
+
+### Contributing code
+
+Pull requests are open to collaborators only. To suggest a change, open an issue describing it instead. You are welcome to fork the project under the [MIT license](LICENSE).
+
+### Known beta limitations
+
+- One writer per installation. The first person to open `/install` becomes the administrator.
+- Narration needs a server that can run FFmpeg and background work. Hosts without that run with narration switched off (see [Deploying](#deploying)).
+- Verification emails are not sent yet.
+- Releases are tagged `v1.0.0-beta.N` until the first stable `v1.0.0`. A later beta may need a migration or conversion step; its [release notes](https://github.com/tveshaj/goldfish-studio/releases) will say so.
+
+## Working in the studio
+
+The editor and Publish panel have their own studio addresses. Refresh, bookmarks and browser Back/Forward return to the corresponding view; editor writing is autosaved, while unsaved Publish details still require confirmation before leaving.
+
+Goldfish warns when a book or article appears to be open in another tab or device. You can continue, but simultaneous edits can conflict or overwrite one another. This is a best-effort warning, not a lock: a disconnected or sleeping device may not be detected. Offline writing remains available, and unsent saves wait in the browser until a connection returns.
+
+## Getting started
+
+### Requirements
+
+- Git.
+- Node.js 22.12 or later on the 22.x line, and pnpm 12. `package.json` declares both; `corepack enable` installs the matching pnpm.
+- A running PostgreSQL server and permission to create a database.
+
+### Run locally
+
+1. Clone the repository:
+
+   ```sh
+   git clone https://github.com/tveshaj/goldfish-studio.git
+   cd goldfish-studio
+   ```
+
+2. Install dependencies and create a local database:
+
+   ```sh
+   pnpm install --frozen-lockfile
+   createdb goldfish_dev
+   cp .env.example .env.local
+   ```
+
+   `--frozen-lockfile` installs the dependency versions recorded in `pnpm-lock.yaml` without changing it; the install fails if the lockfile is out of sync. If your PostgreSQL server needs credentials or uses a different database, update `DATABASE_URL` in `.env.local`.
+
+3. Generate a session secret:
+
+   ```sh
+   openssl rand -base64 32
+   ```
+
+   Set `SESSION_SECRET` in `.env.local` to the result. It must contain at least 32 characters.
+
+   Keep `.env.local` and its secrets private.
+
+4. Apply the database migrations and start the development server:
+
+   ```sh
+   pnpm db:migrate
+   pnpm dev
+   ```
+
+   Open [localhost:3000/install](http://localhost:3000/install) to create the administrator account. Once setup is complete, `/install` is closed and you can sign in to [localhost:3000/studio/](http://localhost:3000/studio/) with your username and password. The public website is at [localhost:3000](http://localhost:3000/).
+
+## Deploying
+
+Goldfish runs as one long-running Node.js server (`pnpm build`, then `pnpm start`) with a PostgreSQL database. The beta runs on a [Hostinger](https://www.hostinger.com) Node.js web app with a [Neon](https://neon.tech) database; any host that runs a Node.js server and any PostgreSQL database should work the same way.
+
+Serverless platforms such as Vercel are not recommended: their request and response size limits break backup downloads, ZIP imports and larger cover images, and narration cannot run there.
+
+### 1. Create the database
+
+Create an empty PostgreSQL database and copy its connection string. On Neon, use the **direct** (not pooled) connection string, for example `postgres://user:password@ep-….neon.tech/goldfish?sslmode=require`. Treat it like a password.
+
+Apply the migrations from your computer. Put the connection string in `.env.deploy.local` as `DATABASE_URL=…`, then run:
+
+```sh
+node --env-file=.env.deploy.local scripts/migrate.mjs
+```
+
+Git ignores this file, and this keeps the connection string out of your terminal output and shell history. Avoid `.env.production.local`: Next.js loads it into every local production build, including the end-to-end tests, which would then use the live database.
+
+Run this again after each upgrade that adds migrations in [`drizzle/`](drizzle/), before the new version starts.
+
+### 2. Configure the server
+
+| Variable | Required | Value |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | The database connection string. |
+| `SESSION_SECRET` | Yes | At least 32 random characters, from `openssl rand -base64 32`. Changing it signs everyone out. |
+| `SITE_URL` | Recommended | The public address, for example `https://example.com`, used in feeds and the sitemap. |
+| `GOLDFISH_NARRATION` | On hosts without FFmpeg or background work | `off` hides narration in the studio and on the site and stops the narration worker. Remove it to turn narration back on; nothing is lost. |
+
+Use Node.js 22, the build command `pnpm build` and the start command `pnpm start`. On Hostinger, create a **Web App**, import this GitHub repository, choose the Next.js preset and Node.js 22, add the variables above, and deploy. Pushes to `main` then redeploy automatically.
+
+### 3. Claim the studio
+
+Open `https://<your site>/install` **as soon as the first deployment is live**: whoever opens it first becomes the administrator. Then sign in at `/studio/`.
+
+## Backups and narration
+
+Library backups are Goldfish ZIP archives stored in the same database, not independent database backups. Books use `book-…/book.json`; articles use `article-…/article.json`. Their compact IDs encode the UTC year and month and a shared per-month sequence, for example `article-1ABaa`. IDs are unique within one library, not across installations. The ZIP format is not a desktop NEO library. Import merges active items and shelves; it does not restore items in Trash. Existing IDs are skipped and cross-type ID collisions are rejected; archives with older-format IDs cannot be imported. Backups cover the library, not the entire site. Keep separate PostgreSQL backups for a deployment and verify that you can restore them.
+
+Use **Import manuscript** in the Library to create new books or scripts from `.docx`, `.txt`, `.md`, `.fountain`, or `.fdx` files. In an open book, **Document → Import Chapters** adds `.docx`, `.txt`, or `.md` files as chapters when More exports is enabled. Import Goldfish library ZIPs separately under **Settings → Backups**.
+
+Create library backups manually under **Settings → Backups**. Each backup shows its size and remains available until deleted. Download copies to a separate location; stored library backups are not a substitute for independent database backups.
+
+**Settings → Narration** enables uploaded recordings for published articles and chapters. In Publish, select an entry to upload, preview, download, publish or delete its recording. Uploads are limited to 50 MiB and two hours and are converted to mono MP3 at a choice of 32, 48 or 64 kbps; the server needs FFmpeg with the `fd` protocol and `libmp3lame`. Readers can listen on the published page. Turning narration off deletes published recordings and recordings awaiting review.
+
+New library backups include published recordings, not recordings awaiting review. Existing backups are never modified. Imported recordings are private and are restored only for newly imported items; publish the text, review the recording, and explicitly attach and publish it. Backups with recordings are limited to 90 MiB of audio and a 100 MiB archive so they can be imported. Keep separate copies of your audio as well.
+
+**AI narration** uses Kokoro 1.0 q8 and one American English voice locally on the server. Enable it in Settings, then select a published article or chapter in Publish and choose **Generate narration**. Generation runs in the background; listen to the private result and explicitly publish it when satisfied. Republishing changed text removes the old recording after confirmation and queues a private replacement for AI recordings. Uploaded recordings are not regenerated. Jobs can be cancelled or retried; interrupted jobs are retried up to three times. Up to 20 jobs can wait or run.
+
+The model and voice files are downloaded from Hugging Face and checked against pinned sizes and SHA-256 hashes. The download is approximately 89 MiB. Turning AI off retains them; deleting the model disables AI and removes its files without deleting recordings. A newer model requires an explicitly supported Goldfish update; the app does not automatically follow upstream releases.
+
+AI narration is intended for a long-running Node server, not a serverless deployment; on other hosts, set `GOLDFISH_NARRATION=off` (see [Deploying](#deploying)). It needs FFmpeg with `libmp3lame`, CPU inference support from `onnxruntime-node`, enough memory for the model, and writable temporary disk space. The actual runtime has been tested on Apple Silicon macOS; other platforms have not been verified. Long jobs can use several hundred MiB of temporary disk and are limited to 100,000 characters, two hours of audio, and two hours of processing per attempt. Text containing some links, symbols, fractions or ranges is rejected rather than silently dropped; names and other words can still be pronounced incorrectly, so review every recording. Only the published snapshot is used, not subsequent draft edits.
+
+The model, voice files and temporary work are stored on the server in `.goldfish/narration/`, outside library backups. Set `GOLDFISH_MODEL_DIR` to use another persistent writable directory; instances using the same database must share it. The model download contacts Hugging Face, but inference does not send the text to a speech service. The Kokoro model is Apache-2.0 licensed; its English pronunciation stack includes MIT-licensed components and Apache-2.0 Misaki data, with third-party notices in the installed packages. The ONNX Runtime package includes CPU binaries; its optional postinstall is explicitly disabled in the pnpm workspace rather than downloading GPU binaries.
+
+### Recording cleanup with Clear
+
+Clear is an optional, separately licensed speech-cleanup runtime, not part of Kokoro. **Settings → Narration → Recording cleanup** presents its [source-available license 1.2](https://license.desertant.com/1.2), [Terms of Service](https://license.desertant.com/terms), attribution and licensing/usage disclosure. An authorized administrator must explicitly accept before downloading. Nothing from Clear is installed, loaded or downloaded by the ordinary application install or startup.
+
+For local development and evaluation with `pnpm dev` (`NODE_ENV=development`), no API key, app ID or device-ID secret is required. Turn on **Offer recording cleanup** in Settings; its setup dialog asks for explicit acceptance of the vendor terms, downloads Clear and enables cleanup after successful setup. The SDK's normal licensing/usage reporting stays enabled. This exception is for building and testing only, not ordinary business use or a deployed service.
+
+For production server deployments, configure these server-only environment variables and restart the server before setup:
+
+- `DAL_API_KEY`: a **Server** platform key from [Desert Ant Labs](https://platform.desertant.com).
+- `DAL_APP_ID`: the app ID registered for that key.
+- `DAL_DEVICE_ID_SECRET`: at least 32 characters of cryptographically random secret text, shared across instances and kept stable. For example, generate it with `openssl rand -hex 32`; never expose it to browsers or commit it.
+
+Setup requires npm, writable persistent model storage, network access to the npm registry and Hugging Face, and Apple silicon macOS or x64/arm64 Linux supported by the native SDK. The Clear SDK/core are pinned to 6.0.0, with Koffi 2.16.3. After acceptance, setup installs this optional runtime with lifecycle scripts disabled into `GOLDFISH_MODEL_DIR/clear-6.0.0` (or `.goldfish/narration/clear-6.0.0`), loads the SDK-pinned, SDK-verified weights, and records their local SHA-256 inventory. Cleanup checks that inventory before loading; missing/damaged files require explicit reinstallation. The displayed disk use includes the runtime and weights. Delete cleanup model removes these files and private cleaned previews, not recordings or backups. Updates require a deliberate Goldfish-supported version change, not automatic upstream updates.
+
+Turn on **Offer recording cleanup** to start setup if needed. Consent is requested in a dialog, not through an always-visible checkbox. Setup shows separate installation, download and verification stages, with the SDK's actual download percentage when available; stages without measurable progress use an indeterminate bar. Cancellation or failure leaves cleanup off and allows retry. **Download cleanup model** prepares it without enabling the preference. Privacy, licensing and attribution remain available under **About cleanup**.
+
+An upload then offers **Clean recording**, also available later on matching uploaded recordings. Compare original and cleaned previews and choose **Keep original** or **Use cleaned recording**. Acceptance replaces the private pending recording only; publishing is always a separate action. A published original stays public until a replacement is explicitly published. Failures, cancellation, stale text and changed recordings cannot replace the original. AI-generated audio is never cleaned automatically.
+
+Cleanup processes the stored MP3, not a lossless copy of the pre-conversion upload. It is limited to **ten minutes per recording**, one operation at a time, with a fifteen-minute timeout. The Node SDK uses whole sample arrays; allow at least 1 GiB of available memory and several hundred MiB of temporary disk, in addition to the application. This is for long-running Node servers, not serverless request runtimes. Closing the page or restarting the server can interrupt work; the original survives and cleanup can be retried. Private cleaned candidates survive a reload until accepted, discarded or invalidated. They are not included in library backups.
+
+Clear reduces background noise and room echo in speech, and may remove music or other intentional sounds. Audio processing runs on the Goldfish server, not in the reader's browser, and audio is not uploaded to Desert Ant. **Required licensing/usage reporting stays enabled**: the writer's browser persists a random device ID in local storage and sends it to Goldfish for cleanup; the SDK derives a licensing identifier using the server secret and reports it to Desert Ant. No reader device IDs are created for playback. Review the vendor's current terms and your privacy notice before enabling. SDK reporting is not disabled or bypassed. The terms may change and can impose fees above the vendor's free tier; the deployment operator is responsible for the app's account and key, not public readers.
+
+The consent gate, private-candidate lifecycle and UI can be tested without downloading Clear. Real native inference and listening quality require an authorized installation and have not yet been verified for this integration.
+
+Email is stored as profile information. Verification codes for email changes are not sent yet; outbound email setup is not part of this release.
+
+### Converting older local item IDs
+
+The one-off converter changes existing Book and Article IDs and their structured references to compact IDs. Published reader URLs remain unchanged; old Studio and preview addresses do not. Older-format ZIPs cannot be imported.
+
+Sync pending edits on every browser and device, then close Studio tabs before conversion. The server cannot check an offline outbox. If an old queued edit later reaches the server, click the red save indicator to download it for manual recovery; do not clear that browser's site data.
+
+Run `node scripts/convert-item-ids.mjs` for a dry run. After checking the database name, apply with `node scripts/convert-item-ids.mjs --apply --confirm-synced`. The converter accepts only a local PostgreSQL connection and runs in a transaction. If the writer knowingly accepts the risk of unsynced edits, use `--accept-unsynced-risk` instead of `--confirm-synced`. Verify the converted library and public site, create and verify a new Goldfish ZIP backup, and only then remove older server-stored ZIPs. Downloaded ZIPs are not touched.
+
+## Development
+
+Goldfish uses Next.js, React, PostgreSQL and Drizzle.
+
+| Area | Location |
+| --- | --- |
+| Studio UI | [`public-src/studio/`](public-src/studio/) |
+| Public website | [`src/app/_site/`](src/app/_site/), [`src/app/[...path]/`](src/app/%5B...path%5D/), [`src/themes.ts`](src/themes.ts) |
+| Server and API | [`src/server/`](src/server/), [`src/app/api/`](src/app/api/) |
+| Database schema and migrations | [`src/server/db/`](src/server/db/), [`drizzle/`](drizzle/) |
+| Tests | [`tests/`](tests/), [`e2e/`](e2e/) |
+
+`public/studio/` and `public/site-fonts/` are generated. Edit the sources instead and run `pnpm build:studio`; `pnpm dev` and `pnpm build` run that build automatically. See [DESIGN.md](DESIGN.md) for studio design conventions and [AGENTS.md](AGENTS.md) for repository boundaries.
+
+Studio APIs live under `/api/gf-studio/`, with separate library, publish, site, account and presence routes. The editor's `window.neo` bridge adapts the vendored editor to Goldfish's library API; other studio features use their own domain routes.
+
+When upgrading an existing local installation to these API paths, sync unsent edits and close old Studio tabs before restarting the server. Reload Studio afterward; browser outbox storage remains unchanged.
+
+### Checks
+
+```sh
+pnpm exec tsc --noEmit
+pnpm test
+pnpm audit
+```
+
+`pnpm audit` should report no known vulnerabilities. Overrides in [`pnpm-workspace.yaml`](pnpm-workspace.yaml) lift a few packages that other dependencies pin to vulnerable versions; review them when upgrading Next.js or drizzle-kit.
+
+End-to-end tests use Playwright and **erase data in the test database**. Create a separate, disposable PostgreSQL database; never point them at your development or production database. Install the required browsers, then run:
+
+```sh
+pnpm exec playwright install chromium webkit
+createdb goldfish_test
+TEST_DATABASE_URL=postgres://localhost:5432/goldfish_test pnpm test:e2e --project=chromium --project=webkit
+```
+
+The test runner builds and starts its own server. Adjust the test database URL if needed. When finished, remove the disposable database with `dropdb goldfish_test`.
+
+## License and credits
+
+Goldfish Studio is available under the [MIT license](LICENSE). Third-party components have their own licenses.
+
+The editor is powered by [NEO](https://github.com/hughhowey/neo), a writing app by Hugh Howey, available under its own [MIT license](vendor/neo/LICENSE).

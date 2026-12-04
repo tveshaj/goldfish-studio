@@ -1,0 +1,131 @@
+/* The editor's header and the web shell's few pieces, in the studio's tokens (tokens.css). */
+
+:root { --gs-header-height: var(--gs-bar); }
+@media (hover: none) { :root { --gs-header-height: 48px; } }
+
+#gs-menu {
+  position: fixed; top: 0; left: 0; right: 0; z-index: var(--gs-z-header);
+  opacity: 0.35; transition: transform 0.14s ease, opacity 0.15s ease;
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  color: var(--gs-text);
+  user-select: none; -webkit-user-select: none;
+}
+#gs-menu:hover, #gs-menu:focus-within, #gs-menu:has(.nwm-top.open) { opacity: 1; }
+@media (hover: none) { #gs-menu { opacity: 1; } }
+body.focus-mode #gs-menu:not(.show):not(:focus-within) { transform: translateY(-100%); }
+/* the bar is the page's: on the shelf it is away (admin.css has the shelf's own) */
+body:has(#editor-view[hidden]) #gs-menu, body:has(#editor-view[hidden]) #gs-menu-tab { display: none; }
+/* a sliver stays under the top edge, so the pointer has something to arrive on */
+#gs-menu::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 4px; }
+
+/* the studio's bar (admin.css #goldfish-nav), with the editor's menus in it */
+.nwm-bar {
+  display: flex; align-items: center; gap: var(--gs-space-1); min-height: var(--gs-header-height); padding: 0 var(--gs-space-2);
+  background: var(--gs-surface); border-bottom: 1px solid var(--gs-line);
+}
+.nwm-groups { display: flex; align-items: center; min-width: 0; }
+.nwm-top { position: relative; flex: none; }
+.nwm-trigger {
+  display: inline-flex; align-items: center; gap: 6px; height: var(--gs-control-sm); padding: 0 var(--gs-space-3);
+  border: 0; border-radius: var(--gs-radius); background: transparent; color: var(--gs-text-muted); font: inherit; white-space: nowrap;
+  transition: background-color var(--gs-fast) var(--gs-ease), color var(--gs-fast) var(--gs-ease);
+}
+#gs-menu #back-to-shelf { flex: none; align-items: center; gap: var(--gs-space-2); height: var(--gs-control-sm); color: var(--gs-text-muted); font: inherit; }
+#gs-menu #back-to-shelf:hover { color: var(--gs-text-strong); }
+#gs-menu #back-to-shelf .gs-i { --gs-i: url("/studio/icons/arrow-left.svg"); }
+#gs-menu #back-to-shelf .gs-i::before { forced-color-adjust: none; }
+.nwm-trigger:hover, .nwm-top.open > .nwm-trigger { background: var(--gs-hover); color: var(--gs-text-strong); }
+.nwm-divider { flex: none; width: 1px; height: 20px; margin: 0 var(--gs-space-1); background: var(--gs-edge); }
+.nwm-publish { flex: none; }
+/* the page on the site, then the draft as it would read there: quieter than Publish, in that order */
+.nwm-site { display: flex; align-items: center; gap: var(--gs-space-2); flex: none; margin-left: auto; margin-right: var(--gs-space-2); }
+.nwm-live {
+  height: var(--gs-control-sm);
+}
+.nwm-live[hidden] { display: none; }
+#gs-menu .nwm-out {
+  -webkit-mask-image: url("/studio/icons/external-link.svg");
+  mask-image: url("/studio/icons/external-link.svg");
+}
+.nwm-preview { flex: none; }
+@media (hover: none) {
+  .nwm-trigger, #gs-menu #back-to-shelf, #gs-menu .gs-btn, .nwm-live { height: 44px; }
+}
+.nwm-overflow { display: none; }
+#gs-menu.compact .nwm-groups, #gs-menu.compact .nwm-site { display: none; }
+#gs-menu.compact .nwm-publish { margin-left: auto; }
+#gs-menu.compact .nwm-overflow { display: block; }
+#gs-menu :focus-visible, #gs-menu-tab:focus-visible { outline: var(--gs-focus); outline-offset: -2px; }
+
+/* each menu is a popover in the top layer, anchored to the title or row that opened it, and
+   turned back from an edge it would run off. One menu bar is open at a time, so one name per
+   depth is enough; anchor() rather than position-area, which the anchor polyfill can't flip */
+.nwm-top.open { anchor-name: --nwm-menu; }
+.nwm-drop:not(.nwm-sub) > .nwm-item.open { anchor-name: --nwm-row-1; }
+.nwm-sub > .nwm-item.open { anchor-name: --nwm-row-2; }
+.nwm-drop {
+  position: fixed; inset: auto; margin: 0; min-width: 220px; padding: var(--gs-space-1);
+  position-anchor: --nwm-menu; top: anchor(bottom); left: anchor(left);
+  position-try-fallbacks: flip-inline;
+  max-height: calc(100dvh - var(--gs-header-height) - 8px); overflow-y: auto;
+  background: var(--gs-raised); border: 1px solid var(--gs-edge); border-radius: var(--gs-radius-lg);
+  box-shadow: var(--gs-shadow-2);
+  color: var(--gs-text); font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  white-space: nowrap;
+}
+.nwm-sub {
+  top: anchor(top); left: anchor(right); margin-top: -5px; max-height: calc(100dvh - 16px);
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+}
+.nwm-drop:not(.nwm-sub) > .nwm-item > .nwm-sub { position-anchor: --nwm-row-1; }
+.nwm-sub > .nwm-item > .nwm-sub { position-anchor: --nwm-row-2; }
+
+.nwm-item {
+  position: relative; display: flex; align-items: center; gap: var(--gs-space-2);
+  min-height: var(--gs-control-sm); padding: 0 var(--gs-space-3) 0 var(--gs-space-2); border-radius: var(--gs-radius); cursor: default;
+}
+.nwm-item:hover, .nwm-item:focus, .nwm-item.lit, .nwm-item.open { background: var(--gs-hover); color: var(--gs-text-strong); }
+.nwm-item[aria-disabled] { color: var(--gs-text-faint); background: none; }
+.nwm-check { flex: none; width: 14px; text-align: center; color: var(--gs-accent-text); }
+.nwm-label { flex: 1; }
+.nwm-key, .nwm-arrow { flex: none; margin-left: var(--gs-space-5); color: var(--gs-text-muted); font-variant-numeric: tabular-nums; }
+.nwm-sep { height: 1px; margin: var(--gs-space-1) var(--gs-space-2); background: var(--gs-line); }
+
+#gs-menu-tab {
+  display: none;
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: calc(var(--gs-z-header) - 1);
+  width: 48px; height: 44px; padding: 0;
+  background: var(--gs-surface); color: var(--gs-text-muted);
+  border: 1px solid var(--gs-line); border-top: 0; border-radius: 0 0 var(--gs-radius-lg) var(--gs-radius-lg); opacity: 0.6;
+}
+body.focus-mode #gs-menu-tab:focus-visible { display: block; }
+@media (hover: none) { body.focus-mode #gs-menu-tab { display: block; } }
+#gs-menu.compact .nwm-item { min-height: 44px; }
+#gs-menu.compact .nwm-item.open { flex-wrap: wrap; }
+/* (a compact menu's submenus are not popovers: they unfold in place, inside it) */
+#gs-menu.compact .nwm-sub {
+  position: static; flex-basis: 100%; min-width: 0; max-height: none; margin: 0 0 0 var(--gs-space-3);
+  box-shadow: none; white-space: normal;
+}
+@media (prefers-reduced-motion: reduce) { #gs-menu { transition: none; } }
+
+/* unsaved words: a dot, and only while there are some */
+#gs-status {
+  position: fixed; top: calc(var(--gs-header-height) + 12px); right: 12px; z-index: var(--gs-z-status);
+  width: 10px; height: 10px; padding: 0; border-radius: 50%;
+  border: 2px solid transparent; background: var(--gs-accent); opacity: 0.75; cursor: default;
+}
+#gs-status[data-state="offline"] { background: transparent; border-color: var(--gs-danger-text); opacity: 1; }
+#gs-status[data-state="signed-out"], #gs-status[data-state="needs-recovery"] { background: var(--gs-danger-text); opacity: 1; cursor: pointer; }
+#gs-status:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+body.focus-mode #gs-status { top: 12px; }
+
+#gs-tabs {
+  position: fixed; top: var(--gs-space-4); left: 50%; transform: translateX(-50%); z-index: var(--gs-z-toast);
+  display: flex; align-items: center; gap: var(--gs-space-4); max-width: min(640px, calc(100vw - 32px));
+  padding: var(--gs-space-3) var(--gs-space-4); border-radius: var(--gs-radius-lg);
+  background: var(--gs-raised); border: 1px solid var(--gs-edge); color: var(--gs-text);
+  box-shadow: var(--gs-shadow-2);
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+#gs-tabs button { flex: none; }

@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: true
+  onnxruntime-node: false
+overrides:
+  # Next 15 pins postcss 8.4.31; 8.5.34 carries the sourceMappingURL and XSS fixes
+  next>postcss: ^8.5.34
+  # drizzle-kit pins old esbuild releases
+  drizzle-kit>esbuild: ^0.28.2
+  '@esbuild-kit/core-utils>esbuild': ^0.28.2

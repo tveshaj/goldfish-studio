@@ -1,0 +1,130 @@
+/* Goldfish Studio's foundation: one face, one type scale, one spacing scale, one set of
+   sizes, radii, shadows and colours, in a dark and a light room. Every studio sheet is
+   written in these; neo-theme.css hands the same values to the editor and the shelf.
+   Loaded before every other studio sheet. */
+
+/* the studio's face: Jost, bundled (never the system's), in its three weights */
+@font-face { font-family: 'Studio Sans'; src: url('/site-fonts/jost-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Studio Sans'; src: url('/site-fonts/jost-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Studio Sans'; src: url('/site-fonts/jost-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Studio Sans'; src: url('/site-fonts/jost-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+/* until it arrives, Arial sized to its width and line, so nothing moves when it swaps in */
+@font-face { font-family: 'Studio Sans Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'); size-adjust: 96.29%; ascent-override: 111.12%; descent-override: 38.95%; line-gap-override: 0%; }
+
+:root {
+  color-scheme: dark;
+  /* ---- type ---- */
+  --gs-font: 'Studio Sans', 'Studio Sans Fallback', sans-serif;
+  --gs-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* six sizes, each with its line */
+  --gs-text-xs: 11px;  --gs-line-xs: 16px;   /* counts, badges */
+  --gs-text-sm: 12px;  --gs-line-sm: 18px;   /* hints, meta, captions */
+  --gs-text-md: 13px;  --gs-line-md: 20px;   /* controls, labels, rows: the studio's body */
+  --gs-text-lg: 16px;  --gs-line-lg: 24px;   /* section titles, item titles */
+  --gs-text-xl: 20px;  --gs-line-xl: 28px;   /* dialog titles, panel titles */
+  --gs-text-2xl: 24px; --gs-line-2xl: 32px;  /* page titles */
+  --gs-regular: 400;
+  --gs-medium: 500;
+  --gs-strong: 600;  /* the primary button's words only */
+
+  /* ---- space: a 4px grid ---- */
+  --gs-space-1: 4px;
+  --gs-space-2: 8px;
+  --gs-space-3: 12px;
+  --gs-space-4: 16px;
+  --gs-space-5: 24px;
+  --gs-space-6: 32px;
+  --gs-space-7: 48px;
+
+  /* ---- sizes ---- */
+  --gs-control-sm: 32px;  /* small buttons, icon buttons, tabs, chips, the bars' buttons */
+  --gs-control: 40px;     /* buttons, inputs, selects */
+  --gs-row: 56px;         /* a list's rows */
+  --gs-bar: 40px;         /* the studio's bar and the editor's header */
+  --gs-icon: 16px;
+  --gs-check: 16px;
+  --gs-switch: 32px;      /* a switch's track; it is 18px tall */
+  --gs-switch-h: 18px;
+  --gs-setting: 220px;    /* a select at a setting row's end */
+  --gs-column: 1040px;    /* every page's width */
+  --gs-form: 560px;       /* a column of fields */
+  --gs-dialog-tall: 640px;
+  --gs-gutter: 60px;      /* a page's side margin (the shelf's own) */
+  --gs-page-top: 88px;    /* a page's title sits here: under the bar, where the shelf's does */
+
+  /* ---- shapes ---- */
+  --gs-radius-sm: 4px;    /* chips, small marks */
+  --gs-radius: 6px;       /* controls */
+  --gs-radius-lg: 10px;   /* cards, rows that are cards, menus */
+  --gs-radius-xl: 12px;   /* dialogs */
+  --gs-radius-pill: 999px;
+  --gs-focus: 2px solid var(--gs-accent);
+
+  /* ---- motion ---- */
+  --gs-ease: cubic-bezier(0.2, 0, 0, 1);
+  --gs-fast: 120ms;
+  --gs-base: 200ms;
+  --gs-disabled: 0.45;
+
+  /* ---- colour: the dark room ---- */
+  --gs-bg: #191919;            /* the room */
+  --gs-surface: #202020;       /* bars, side panes */
+  --gs-raised: #222;           /* dialogs, menus, cards */
+  --gs-field: #141414;         /* inputs */
+  --gs-line: #2c2c2c;          /* dividers */
+  --gs-edge: #3a3a3a;          /* a control's border */
+  --gs-edge-strong: #5a5a5a;   /* a control's border, hovered */
+  --gs-text: #cfcfcf;
+  --gs-text-strong: #eee;
+  --gs-text-muted: #8a8a8a;
+  --gs-text-faint: #666;       /* disabled words */
+  --gs-hover: rgba(255, 255, 255, 0.06);
+  --gs-selected: rgba(255, 255, 255, 0.1);
+  --gs-accent: #c9a86a;        /* gold: what is chosen, and the one thing to press */
+  --gs-accent-text: #c9a86a;   /* gold words on the room */
+  --gs-on-accent: #191919;
+  --gs-danger: #a8412f;        /* red only for what cannot be undone */
+  --gs-danger-text: #e0897a;
+  --gs-on-danger: #fff;
+  --gs-danger-edge: #6b3a34;
+  --gs-success-text: #8fbf93;
+  --gs-backdrop: rgba(0, 0, 0, 0.6);
+  --gs-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --gs-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --gs-shadow-3: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  /* ---- layers ---- */
+  --gs-z-bar: 800;
+  --gs-z-header: 850;
+  --gs-z-panel: 950;
+  --gs-z-status: 1998;
+  --gs-z-toast: 2100;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+
+/* ---- colour: the light studio room ---- */
+body.light {
+  --gs-bg: #efede8;
+  --gs-surface: #f5f3ef;
+  --gs-raised: #fbfaf8;
+  --gs-field: #fff;
+  --gs-line: #dcd7cc;
+  --gs-edge: #cfc9bd;
+  --gs-edge-strong: #a09a8f;
+  --gs-text: #3a3732;
+  --gs-text-strong: #1c1a17;
+  --gs-text-muted: #6a665e;
+  --gs-text-faint: #a9a49a;
+  --gs-hover: rgba(0, 0, 0, 0.05);
+  --gs-selected: rgba(0, 0, 0, 0.08);
+  --gs-accent-text: #7c5d26;
+  --gs-danger-text: #a8412f;
+  --gs-danger-edge: #e2b9b0;
+  --gs-success-text: #3d7a43;
+  --gs-backdrop: rgba(60, 55, 45, 0.28);
+  --gs-shadow-1: 0 1px 2px rgba(60, 55, 45, 0.12);
+  --gs-shadow-2: 0 8px 24px rgba(60, 55, 45, 0.16);
+  --gs-shadow-3: 0 24px 64px rgba(60, 55, 45, 0.2);
+}

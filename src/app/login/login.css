@@ -1,0 +1,50 @@
+/* The studio's door, in the studio's own look (public-src/studio/tokens.css and components.css):
+   its face, its 40px fields and button, its gold for the one thing to press.
+   Scoped to .gs-login, so the site's sheet (globals.css) keeps its own. */
+@font-face { font-family: 'Studio Sans'; src: url('/site-fonts/jost-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Studio Sans'; src: url('/site-fonts/jost-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Studio Sans'; src: url('/site-fonts/jost-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Studio Sans Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'); size-adjust: 96.29%; ascent-override: 111.12%; descent-override: 38.95%; line-gap-override: 0%; }
+
+html:has(.gs-login--dark) { color-scheme: dark; }
+html:has(.gs-login--light) { color-scheme: light; }
+body:has(.gs-login) { background: #191919; }
+body:has(.gs-login--light) { background: #efede8; }
+.gs-login {
+  --gs-font: 'Studio Sans', 'Studio Sans Fallback', system-ui, sans-serif;
+  --gs-text: #cfcfcf; --gs-text-strong: #eee; --gs-text-muted: #8a8a8a;
+  --gs-field: #141414; --gs-edge: #3a3a3a; --gs-edge-strong: #5a5a5a;
+  --gs-line: #2c2c2c; --gs-hover: rgba(255, 255, 255, 0.06);
+  --gs-accent: #c9a86a; --gs-accent-text: #c9a86a; --gs-danger-text: #e0897a;
+  max-width: 560px;
+  color: var(--gs-text); font: 400 13px/20px var(--gs-font);
+}
+.gs-login--light {
+  --gs-text: #3a3732; --gs-text-strong: #1c1a17; --gs-text-muted: #6a665e;
+  --gs-field: #fff; --gs-edge: #cfc9bd; --gs-edge-strong: #a09a8f;
+  --gs-line: #dcd7cc; --gs-hover: rgba(0, 0, 0, 0.05);
+  --gs-accent-text: #7c5d26; --gs-danger-text: #a8412f;
+}
+.gs-login h1 { margin: 0 0 24px; font: 500 24px/32px var(--gs-font); letter-spacing: 0; color: var(--gs-text-strong); }
+.gs-login form { gap: 16px; max-width: 360px; }
+.gs-login :is(.password, .username) { gap: 8px; font: inherit; }
+.gs-login :is(.password, .username) label,
+.gs-login :is(.password, .username) > span { font-weight: 500; color: var(--gs-text-strong); }
+.gs-login :is(.password, .username) input {
+  height: 40px; padding: 0 12px; border: 1px solid var(--gs-edge); border-radius: 6px;
+  background: var(--gs-field); color: var(--gs-text-strong); font: 400 13px/20px var(--gs-font);
+}
+.gs-login :is(.password, .username) input:hover:not(:focus) { border-color: var(--gs-edge-strong); }
+.gs-login :is(.password, .username) input:focus { border-color: var(--gs-accent); outline: none; }
+.gs-login :is(input, button, a):focus-visible { outline: 2px solid var(--gs-accent); outline-offset: 2px; }
+.gs-login button {
+  height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px;
+  font: 500 13px/20px var(--gs-font); cursor: pointer;
+}
+.gs-login button[type="submit"] { background: var(--gs-accent); color: #191919; font-weight: 600; }
+.gs-login button[type="submit"]:hover { background: color-mix(in srgb, var(--gs-accent) 88%, #fff); }
+.gs-login .password .password-show { padding: 0 12px; border-color: var(--gs-edge); background: none; color: var(--gs-text); font-size: 13px; }
+.gs-login .password .password-show:hover { border-color: var(--gs-edge-strong); background: var(--gs-hover); color: var(--gs-text-strong); }
+.gs-login .error { margin: 0; font: 400 12px/18px var(--gs-font); color: var(--gs-danger-text); }
+.gs-login footer { padding-top: 16px; border-top-color: var(--gs-line); font: inherit; color: var(--gs-text-muted); }
+.gs-login a { color: var(--gs-accent-text); }

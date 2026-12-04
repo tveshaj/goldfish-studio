@@ -1,0 +1,30 @@
+{
+  "fonts": {
+    "Gelasio": "Gelasio, serif",
+    "Loggia": "Loggia, serif",
+    "Libre Baskerville": "\"Libre Baskerville\", serif",
+    "EB Garamond": "\"EB Garamond\", serif",
+    "Charis SIL": "\"Charis SIL\", serif",
+    "Caladea": "Caladea, serif",
+    "Fidela": "Fidela, serif",
+    "Jost": "Jost, sans-serif",
+    "iA Writer Quattro": "\"iA Writer Quattro\", sans-serif"
+  },
+  "for": {
+    "Georgia": "Gelasio",
+    "Palatino": "Loggia",
+    "Baskerville": "Libre Baskerville",
+    "Hoefler Text": "EB Garamond",
+    "Iowan Old Style": "Charis SIL",
+    "Cambria": "Caladea",
+    "Constantia": "Fidela",
+    "TeX Gyre Pagella": "Loggia",
+    "Alegreya": "EB Garamond",
+    "Source Serif Pro": "Charis SIL"
+  },
+  "dropcaps": {
+    "literary": "\"Libre Bodoni\", serif",
+    "fantasy": "\"TeX Gyre Chorus\", cursive",
+    "scifi": "Jost, sans-serif"
+  }
+}

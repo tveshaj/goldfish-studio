@@ -1,0 +1,12 @@
+/* The studio's <dialog>s (dialog.js): the platform's modal, in the studio's .gs-dialog (components.css). */
+
+dialog.goldfish-dialog { margin: auto; }
+dialog.goldfish-dialog::backdrop { background: var(--gs-backdrop); }
+
+/* nothing behind a modal scrolls (no overflow on html or body: the page keeps its scrollbar) */
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+
+/* in place of window.confirm */
+.goldfish-confirm { width: min(440px, calc(100vw - 32px)); }
+.goldfish-confirm p:last-of-type { margin-bottom: 0; }

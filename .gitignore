@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.next-e2e/
+.next-*/
+.goldfish/
+.env
+.env.local
+.env*.local
+public/studio/
+public/site-fonts/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
