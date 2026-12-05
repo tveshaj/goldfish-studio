@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { fontVars, publicItems, publishedHome, shownFonts, shownTheme } from '@/server/home';
-import { paragraphs, safeLink } from '@/server/home/sections';
+import { safeLink } from '@/server/home/sections';
 import type { PublicItem } from '@/server/publish';
 import { profileName } from '@/server/profiles';
 import { siteInfo, siteUrl } from '@/server/site';
@@ -34,22 +34,16 @@ export async function Site({ children, draft = false }: { children: ReactNode; d
   );
 }
 
-// the home page's own parts, linked from the site header
-async function homeLinks(): Promise<[string, string][]> {
-  const { sections } = await publishedHome();
+// archive links shown in the site header, depending on what is published
+async function archiveLinks(): Promise<['/articles' | '/books', string][]> {
   const items = await publicItems();
-  const links: [string, string][] = [];
-  const has = (type: string) => sections.some((s) => s.type === type);
-  if (has('articles') && items.some((i) => i.type === 'article')) links.push(['/#writing', 'Writing']);
-  if (has('books') && items.some((i) => i.type === 'book')) links.push(['/#books', 'Books']);
-  const about = sections.find((s) => s.type === 'about');
-  if (about && (paragraphs(about.data.text).length || about.data.image)) links.push(['/#about', String(about.data.heading || '').trim() || 'About']);
-  const faq = sections.find((s) => s.type === 'faq');
-  if (faq && (faq.data.items as Record<string, unknown>[]).some((e) => String(e.question ?? '').trim())) links.push(['/#faq', 'FAQ']);
+  const links: ['/articles' | '/books', string][] = [];
+  if (items.some((i) => i.type === 'article')) links.push(['/articles', 'Articles']);
+  if (items.some((i) => i.type === 'book')) links.push(['/books', 'Books']);
   return links;
 }
 
-// the hero's button, kept in reach at the top of every page
+// the hero's button, kept in reach in the reading header
 async function headerButton(): Promise<{ label: string; href: string } | null> {
   const hero = (await publishedHome()).sections.find((s) => s.type === 'hero');
   const label = String(hero?.data.buttonLabel ?? '').trim();
@@ -57,17 +51,19 @@ async function headerButton(): Promise<{ label: string; href: string } | null> {
   return label && href ? { label, href } : null;
 }
 
-export async function SiteHeader({ home = false }: { home?: boolean }) {
+export async function SiteHeader({ home = false, current }: { home?: boolean; current?: '/articles' | '/books' }) {
   const site = await siteInfo();
-  const cta = await headerButton();
+  const links = await archiveLinks();
   return (
     <header className="site-header">
       <Link href="/" className="site-name" aria-current={home ? 'page' : undefined}>{site.title}</Link>
-      <nav aria-label="Site">
-        {(await homeLinks()).map(([href, name]) => <Link key={href} href={href}>{name}</Link>)}
-        <a href="/feed.xml">RSS</a>
-        {cta ? <a className="button button-outline header-button" href={cta.href}>{cta.label}</a> : null}
-      </nav>
+      {links.length ? (
+        <nav aria-label="Site">
+          {links.map(([href, name]) => (
+            <Link key={href} href={href} aria-current={current === href ? 'page' : undefined}>{name}</Link>
+          ))}
+        </nav>
+      ) : null}
     </header>
   );
 }

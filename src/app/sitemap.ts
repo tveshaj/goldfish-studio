@@ -10,6 +10,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = await siteUrl();
   const items = (await listPublic()).filter((i) => !i.noindex);
   const pages: MetadataRoute.Sitemap = [{ url: `${base}/` }];
+  if (items.some((i) => i.type === 'article')) pages.push({ url: `${base}/articles` });
+  if (items.some((i) => i.type === 'book')) pages.push({ url: `${base}/books` });
   for (const item of items) {
     pages.push({ url: base + pathOf(item), lastModified: item.lastAt });
     if (item.type !== 'book') continue;

@@ -121,7 +121,9 @@ test('the home page is built of sections, and kept as a draft until it is publis
   const live = await (await request.get('/')).text();
   expect(live).toContain('A book that stays with you.');
   expect(live).toContain('I write about the sea.');
-  expect(live).toContain('href="/#about"');
+  expect(live).toContain('id="about"');
+  expect(live).toContain('href="/articles"');
+  expect(live).not.toContain('href="/books"');
   expect(live).not.toContain('id="books"');
   expect(live.indexOf('I write about the sea.')).toBeLessThan(live.indexOf('The house was quiet'));
   const picture = await request.get(live.match(/\/media\/[a-f0-9]{32}/)![0]);
@@ -376,6 +378,8 @@ test('a story, questions answered, a book shown large with its first chapter, an
   const row = (type: string) => page.locator(`.hb-row[data-type="${type}"]`);
   const side = page.locator('.hb-inspector');
   await row('hero').locator('.hb-name').click();
+  await side.getByLabel('Button', { exact: true }).fill('Read the latest');
+  await side.getByLabel('Button goes to').fill('/articles');
   await side.getByLabel('Show the newest article under it').check();
   await addSection(page, 'Story');
   await side.getByLabel('Title').fill('Sixty-two years under.');
@@ -414,8 +418,16 @@ test('a story, questions answered, a book shown large with its first chapter, an
   await expect(reader.locator('.sec-about').getByRole('link', { name: 'Say hello' })).toHaveAttribute('href', '/#faq');
   await expect(reader.locator('.sec-about .sec-note')).toHaveText('Book clubs welcome.');
   await expect(reader.locator('.article-list .article-meta')).toContainText('min read');
-  // the header links to the questions; the first answer stands open, the rest open to a key
-  await expect(reader.locator('.site-header').getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/#faq');
+  // the home header links only to published archive pages (no section anchors, RSS, or hero CTA)
+  await expect(reader.locator('.hero').getByRole('link', { name: 'Read the latest' })).toHaveAttribute('href', '/articles');
+  await expect(reader.locator('.site-header nav a')).toHaveText(['Articles', 'Books']);
+  await expect(reader.locator('.site-header').getByRole('link', { name: 'Articles' })).toHaveAttribute('href', '/articles');
+  await expect(reader.locator('.site-header').getByRole('link', { name: 'Books' })).toHaveAttribute('href', '/books');
+  await expect(reader.locator('.site-header').getByRole('link', { name: 'Read the latest' })).toHaveCount(0);
+  const articlesPage = await (await request.get('/articles')).text();
+  expect(articlesPage).toContain('On Leaving');
+  const booksPage = await (await request.get('/books')).text();
+  expect(booksPage).toContain('The Salt Road');
   const answers = reader.locator('.sec-faq details');
   await expect(answers.nth(0)).toHaveAttribute('open', '');
   await expect(answers.nth(1)).not.toHaveAttribute('open', '');

@@ -135,7 +135,6 @@ button {
 .site-header a:not(.button), .site-footer a { color: var(--soft); text-decoration: none; }
 .site-header a:not(.button):hover, .site-footer a:hover { color: var(--ink); }
 .site-header .site-name { color: var(--ink); font-family: inherit; }
-.site-header .header-button { margin: 0; padding: 8px 16px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
 .site-footer { margin-top: 96px; padding: 24px 0 32px; border-top-color: var(--rule); font-size: 13px; }
 
 /* A small, contextual navigation for reading, separate from the home-page header. */
