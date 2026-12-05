@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
-import { fontVars, publicItems, publishedHome, shownFonts, shownTheme } from '@/server/home';
-import { safeLink } from '@/server/home/sections';
+import { fontVars, publicItems, shownFonts, shownTheme } from '@/server/home';
 import type { PublicItem } from '@/server/publish';
 import { profileName } from '@/server/profiles';
 import { siteInfo, siteUrl } from '@/server/site';
@@ -43,14 +42,6 @@ async function archiveLinks(): Promise<['/articles' | '/books', string][]> {
   return links;
 }
 
-// the hero's button, kept in reach in the reading header
-async function headerButton(): Promise<{ label: string; href: string } | null> {
-  const hero = (await publishedHome()).sections.find((s) => s.type === 'hero');
-  const label = String(hero?.data.buttonLabel ?? '').trim();
-  const href = safeLink(hero?.data.buttonLink);
-  return label && href ? { label, href } : null;
-}
-
 export async function SiteHeader({ home = false, current }: { home?: boolean; current?: '/articles' | '/books' }) {
   const site = await siteInfo();
   const links = await archiveLinks();
@@ -74,7 +65,7 @@ export async function ReadingHeader({ sharePath, preview = false, book }: {
   const site = await siteInfo();
   return (
     <ReadingHeaderControls
-      siteTitle={site.title} cta={await headerButton()}
+      siteTitle={site.title}
       shareUrl={sharePath ? (await siteUrl()) + sharePath : null} preview={preview} book={book}
     />
   );

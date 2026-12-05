@@ -32,7 +32,7 @@ export function ArticleReading({ article, html, words, dates, terms, narration }
       <Prose html={html} className="essay" />
       {terms}
       <nav className="reading-nav" aria-label="More">
-        <Link href="/#writing">All writing</Link>
+        <Link href="/articles">All writing</Link>
       </nav>
     </article>
   );

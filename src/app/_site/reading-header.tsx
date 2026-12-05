@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
-export function ReadingHeaderControls({ siteTitle, cta, shareUrl, preview, book }: {
-  siteTitle: string; cta: { label: string; href: string } | null;
+export function ReadingHeaderControls({ siteTitle, shareUrl, preview, book }: {
+  siteTitle: string;
   shareUrl: string | null; preview: boolean; book?: { href: string };
 }) {
   const header = useRef<HTMLElement>(null);
@@ -72,7 +72,6 @@ export function ReadingHeaderControls({ siteTitle, cta, shareUrl, preview, book 
             ? <button className="reading-header-control reading-icon-control" type="button" aria-label={preview ? 'Share published page' : 'Share'} title={preview ? 'Share the published page, not this draft' : 'Share'} onClick={share}><span className="reading-icon reading-icon-share" aria-hidden="true" /></button>
             : <a className="reading-header-control reading-icon-control" href={shareUrl} aria-label="View published page" title="View published page"><span className="reading-icon reading-icon-share" aria-hidden="true" /></a>
             : null}
-          {cta ? <a className="button button-outline reading-header-cta" href={cta.href}>{cta.label}</a> : null}
         </div>
       </div>
       {message ? <div className="reading-share-feedback">

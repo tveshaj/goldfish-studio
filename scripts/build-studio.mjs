@@ -40,11 +40,19 @@ copy(path.join(neo, 'LICENSE'), path.join(out, 'NEO-LICENSE.txt'));
 copy(path.join(root, 'LICENSE'), path.join(out, 'GOLDFISH-LICENSE.txt'));
 copy(path.join(mods, 'jszip', 'dist', 'jszip.min.js'), path.join(out, 'jszip.min.js'));
 
-// Only the Lucide icons used by the studio and public site are shipped.
+// Only the Lucide icons used by the studio are shipped under /studio/icons/.
 for (const name of ['arrow-down', 'arrow-left', 'arrow-right', 'arrow-up', 'check', 'chevron-right', 'download', 'external-link', 'grip-vertical', 'minus', 'pencil', 'pin', 'plus', 'share', 'square-arrow-up-right-exit', 'trash-2', 'x']) {
   copy(path.join(mods, 'lucide-static', 'icons', `${name}.svg`), path.join(out, 'icons', `${name}.svg`));
 }
 copy(path.join(mods, 'lucide-static', 'LICENSE'), path.join(out, 'icons', 'LICENSE.txt'));
+
+// Icons used by the public site live outside /studio/ so logged-out readers can load them.
+const siteIcons = path.join(root, 'public', 'site-icons');
+fs.rmSync(siteIcons, { recursive: true, force: true });
+for (const name of ['arrow-left', 'share']) {
+  copy(path.join(mods, 'lucide-static', 'icons', `${name}.svg`), path.join(siteIcons, `${name}.svg`));
+}
+copy(path.join(mods, 'lucide-static', 'LICENSE'), path.join(siteIcons, 'LICENSE.txt'));
 
 // ---- polyfills for the platform features the studio's own UI uses, loaded by studio/platform.js only where missing ----
 const polyfills = path.join(out, 'polyfills');

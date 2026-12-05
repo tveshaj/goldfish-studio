@@ -154,7 +154,7 @@ test('an article is a draft until it is published, and its changes wait to be pu
   expect(errors).toEqual([]);
 });
 
-test('reading navigation stays accessible and shares the public article', async ({ page, browser }) => {
+test('reading navigation stays accessible and shares the public article', async ({ page, browser, request }) => {
   await sayYes(page);
   await signIn(page);
   await firstRun(page);
@@ -194,15 +194,14 @@ test('reading navigation stays accessible and shares the public article', async 
   await expect(header.getByRole('link', { name: 'Amrita Panda' })).toHaveAttribute('href', '/');
   await expect(header.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
   await expect(header.getByRole('button', { name: 'Menu' })).toHaveCount(0);
-  await expect(header.getByRole('link', { name: 'A rather long invitation to keep reading' })).toHaveAttribute('href', '/#writing');
-  await expect(header.getByRole('link', { name: 'A rather long invitation to keep reading' })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'A rather long invitation to keep reading' })).toHaveCount(0);
   for (const name of ['arrow-left', 'share']) {
-    expect((await reader.request.get(`/studio/icons/${name}.svg`)).status()).toBe(200);
+    expect((await request.get(`/site-icons/${name}.svg`)).status()).toBe(200);
   }
   for (const control of [header.getByRole('link', { name: 'Back to home' }), header.getByRole('button', { name: 'Share' })]) {
     await expect(control.locator('.reading-icon')).toHaveAttribute('aria-hidden', 'true');
     expect((await control.boundingBox())!.width).toBeGreaterThanOrEqual(44);
-    await expect(control.locator('.reading-icon')).toHaveCSS('mask-image', /studio\/icons\/.+\.svg/);
+    await expect(control.locator('.reading-icon')).toHaveCSS('mask-image', /site-icons\/.+\.svg/);
   }
   expect(await reader.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await header.locator('.reading-site-name').evaluate((el) => { el.textContent = 'A publication with an exceptionally long name for readers everywhere'; });
@@ -250,7 +249,7 @@ test('reading navigation stays accessible and shares the public article', async 
   await reader.emulateMedia({ reducedMotion: 'reduce' });
   await expect(header).toHaveCSS('transition-duration', '0s');
   await reader.setViewportSize({ width: 1280, height: 800 });
-  await expect(header.getByRole('link', { name: 'A rather long invitation to keep reading' })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'A rather long invitation to keep reading' })).toHaveCount(0);
   await header.getByRole('link', { name: 'Back to home' }).click();
   await expect(reader).toHaveURL('/');
   await expect(reader.locator('.site-header')).toBeVisible();
