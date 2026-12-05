@@ -236,7 +236,7 @@ button {
 
 /* the writer's view of what readers do not see yet */
 .site .preview-bar {
-  display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 10px 16px;
+  display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 auto; padding: 10px 16px;
   border-radius: 0 0 6px 6px; background: var(--accent); color: var(--paper);
   font-family: var(--ui); font-size: 13px;
 }
@@ -358,7 +358,7 @@ button {
 .sec-latest a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); }
 .sec-latest a:hover { color: var(--accent); text-decoration-color: currentColor; }
 
-.sec-faq-list { max-width: 820px; border-top: 1px solid var(--rule); }
+.sec-faq-list { border-top: 1px solid var(--rule); }
 .sec-title + .sec-faq-list { margin-top: 0; }
 .sec-faq-list details { border-bottom: 1px solid var(--rule); }
 .sec-faq-list summary {
