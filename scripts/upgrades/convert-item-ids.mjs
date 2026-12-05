@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import postgres from 'postgres';
-import { COUNTERS, nextItemId, parseItemId, reserveId, validCounters } from '../src/server/library/item-ids.mjs';
+import { COUNTERS, nextItemId, parseItemId, reserveId, validCounters } from '../../src/server/library/item-ids.mjs';
 
 const RETIRED = 'goldfish-retired-article-ids.json';
 const FOLDER = /^(Deleted Books\/)?((?:book|article)-[^/]+)\//;
@@ -235,7 +235,7 @@ async function main() {
   if (args.some((arg) => !['--apply', '--confirm-synced', '--accept-unsynced-risk'].includes(arg)) ||
       (apply && args.includes('--confirm-synced') === args.includes('--accept-unsynced-risk')) ||
       (!apply && args.length)) {
-    throw new Error('Usage: node scripts/convert-item-ids.mjs [--apply (--confirm-synced | --accept-unsynced-risk)]');
+    throw new Error('Usage: node scripts/upgrades/convert-item-ids.mjs [--apply (--confirm-synced | --accept-unsynced-risk)]');
   }
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
   const url = new URL(process.env.DATABASE_URL);

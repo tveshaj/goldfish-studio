@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 // Everything NEO's window may ask of window.neo is listed in its preload.js.
 // A NEO update that adds to that list fails here until the web bridge answers it.
 const preload = readFileSync('vendor/neo/preload.js', 'utf8');
-const bridge = readFileSync('public-src/studio/web-bridge.js', 'utf8');
+const bridge = readFileSync('src/studio/web-bridge.js', 'utf8');
 const rpcRoute = readFileSync('src/app/api/gf-studio/library/rpc/route.ts', 'utf8');
 
 const keysOf = (source: string, open: string) => {

@@ -6,7 +6,7 @@ A web CMS for one writer, in the family of WordPress and Ghost: a studio (`/stud
 
 | Area | Where |
 |---|---|
-| Studio UI (vanilla JS + CSS) | `public-src/studio/` → built into `public/studio/` |
+| Studio UI (vanilla JS + CSS) | `src/studio/` → built into `public/studio/` |
 | The editor and Library shelf | `vendor/neo` (vendored NEO, MIT) |
 | Public website | `src/app/_site`, `src/app/[...path]`, `src/themes.ts`, site part of `src/app/globals.css` |
 | Login | `src/app/login/` (Next, own scoped `login.css`) |
@@ -20,8 +20,8 @@ NEO supplies the editor experience, one ingredient in our product; everything ar
 
 - `vendor/neo` stays byte-for-byte upstream. `scripts/build-studio.mjs` assembles NEO's window with our pieces; when NEO changes shape, the build script adapts.
 - The snapshot is NEO commit `7366b41f5a21d90b049e0408f250a42da056c900` (v2.0.0). Update it deliberately, not automatically.
-- Our code talks to NEO only through `window.Studio` (`public-src/studio/editor-host.js`). NEO's globals are read there and nowhere else.
-- NEO's look is fitted only in `public-src/studio/neo-theme.css`, loaded last. Our own components never borrow from it.
+- Our code talks to NEO only through `window.Studio` (`src/studio/editor-host.js`). NEO's globals are read there and nowhere else.
+- NEO's look is fitted only in `src/studio/neo-theme.css`, loaded last. Our own components never borrow from it.
 - Our names are ours: `gs-*` classes, `Studio`, `Goldfish`. NEO is credited, but its name stays out of our identifiers.
 - NEO-owned hooks the e2e suite relies on: `.fr-choice`, `.fr-font`, `.options-modal .m-ok`, `.modal-backdrop`, `.about-line`.
 
@@ -36,7 +36,7 @@ Read [DESIGN.md](DESIGN.md) before touching any studio CSS or any JS that builds
 
 ## Generated files
 
-`public/studio/` and `public/site-fonts/` are build output. Edit `public-src/studio/` and rebuild with `pnpm build:studio` (also run by `dev` and `build`).
+`public/studio/` and `public/site-fonts/` are build output. Edit `src/studio/` and rebuild with `pnpm build:studio` (also run by `dev` and `build`).
 
 Hosts may cache `/studio/` files for days under their names, so the build adds `?v=<content hash>` to every script and sheet `index.html` names. Files NEO loads by its own fixed paths (locales, fonts, dictionaries, the spellcheck worker) carry no hash: after updating the NEO snapshot, purge the host's cache.
 
@@ -47,3 +47,8 @@ Hosts may cache `/studio/` files for days under their names, so the build adds `
 - `TEST_DATABASE_URL=postgres://localhost:5432/<db> pnpm test:e2e --project=chromium --project=webkit`. The default DB is in `e2e/env.ts`. Use a throwaway DB name per session and `dropdb` it after.
 
 Known flakes, so rerun them alone before investigating: the menu keyboard test in `e2e/menu.spec.ts`, and the WebKit first-run step in publish's "post deleted" test.
+
+## Commits and releases
+
+- Whenever asked to commit or push, read and follow `.gemini/skills/git-release-planner/SKILL.md` first to classify the changes and decide whether to commit/push only or cut a new tag/release (using `v1.0.0-beta.N` while in beta).
+- Never add `Co-authored-by:` trailers to commit messages.

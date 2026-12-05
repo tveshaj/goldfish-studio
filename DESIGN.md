@@ -2,7 +2,7 @@
 
 The design language of the studio: the Library, editor, Site, Settings, Trash, publish panel, dialogs and login page. The public website is themed separately (`src/themes.ts`, `src/app/_site`) and is out of scope here.
 
-Values live in [`public-src/studio/tokens.css`](public-src/studio/tokens.css); pieces live in [`public-src/studio/components.css`](public-src/studio/components.css). This document names the roles and rules; the sheets hold the numbers. When the two disagree, the sheets win and this document is stale.
+Values live in [`src/studio/tokens.css`](src/studio/tokens.css); pieces live in [`src/studio/components.css`](src/studio/components.css). This document names the roles and rules; the sheets hold the numbers. When the two disagree, the sheets win and this document is stale.
 
 ## Principles
 

@@ -1,4 +1,4 @@
-/* The studio's door, in the studio's own look (public-src/studio/tokens.css and components.css):
+/* The studio's door, in the studio's own look (src/studio/tokens.css and components.css):
    its face, its 40px fields and button, its gold for the one thing to press.
    Scoped to .gs-login, so the site's sheet (globals.css) keeps its own. */
 @font-face { font-family: 'Studio Sans'; src: url('/site-fonts/jost-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }

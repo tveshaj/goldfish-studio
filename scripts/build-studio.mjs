@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fills public/studio with NEO's own window (vendor/neo, untouched) and the
-// pieces that stand in for its desktop shell (public-src/studio). Modelled
+// pieces that stand in for its desktop shell (src/studio). Modelled
 // on NEO's scripts/pocket-www.js, which does the same for NEO Pocket.
 
 import { createHash } from 'node:crypto';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const neo = path.join(root, 'vendor', 'neo');
-const web = path.join(root, 'public-src', 'studio');
+const web = path.join(root, 'src', 'studio');
 const out = path.join(root, 'public', 'studio');
 const mods = path.join(root, 'node_modules');
 // what the studio is called on screen; NEO's own files keep NEO's name
@@ -100,7 +100,7 @@ const edit = (file, edits) => {
   fs.writeFileSync(path.join(out, file), text);
 };
 edit('app/shelf.js', [
-  // + asks whether it is a book or a article (public-src/studio/publish.js)
+  // + asks whether it is a book or a article (src/studio/publish.js)
   ['blank.onclick = () => createBookOnShelf(shelf);', 'blank.onclick = () => window.GoldfishNew(shelf);'],
   // a book's right-click menu offers Publish…, with a pointer and on a touch screen
   ["      items.push({ label: t('Export…'), value: 'export' });", "      if (!script) items.push({ label: 'Publish…', value: 'goldfishPublish' });\n      items.push({ label: t('Export…'), value: 'export' });"],
@@ -108,7 +108,7 @@ edit('app/shelf.js', [
   ["    if (choice === 'part') {", "    if (choice === 'goldfishPublish') { window.GoldfishPublish.open(meta.id); return; }\n    if (choice === 'part') {"],
   ['      await openBook(meta.id);\n      await doExport(fmt);', '      if (!(await openBook(meta.id))) return;\n      await doExport(fmt);'],
   ['        await openBook(meta.id);\n        await doExport(fmt);', '        if (!(await openBook(meta.id))) return;\n        await doExport(fmt);'],
-  // one way off a shelf: to the Trash (public-src/studio/trash.js), where it can be put back
+  // one way off a shelf: to the Trash (src/studio/trash.js), where it can be put back
   ["      : navigator.platform.toLowerCase().includes('win') ? t('Move to Recycle Bin') : t('Move to Trash');", "      : t('Move to Trash');"],
   ["        { label: t('Remove from bookshelf'), desc: t('Takes it off your shelves. The files stay safe in your NEO Library folder on disk.'), value: 'remove' },\n", ''],
   ["      items.push('-', { label: t('Remove from bookshelf'), value: 'remove' }, { label: trashLabel, value: 'trash', danger: true });", "      items.push('-', { label: trashLabel, value: 'trash', danger: true });"],

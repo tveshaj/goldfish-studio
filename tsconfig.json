@@ -30,17 +30,13 @@
   },
   "include": [
     "*.ts",
-    ".next-accordion-d2908cab/types/**/*.ts",
-    ".next-e2e-shortcuts-51ed/types/**/*.ts",
     ".next-e2e/types/**/*.ts",
-    ".next-narration-1636b22d/types/**/*.ts",
     ".next/types/**/*.ts",
     "e2e/**/*.ts",
     "next-env.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "tests/**/*.ts",
-    ".next-beta/types/**/*.ts"
+    "tests/**/*.ts"
   ],
   "exclude": [
     "node_modules",

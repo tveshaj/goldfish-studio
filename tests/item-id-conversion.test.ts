@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import postgres from 'postgres';
-import { convertItemIds } from '../scripts/convert-item-ids.mjs';
+import { convertItemIds } from '../scripts/upgrades/convert-item-ids.mjs';
 
 const sql = process.env.TEST_DATABASE_URL ? postgres(process.env.TEST_DATABASE_URL, { max: 1 }) : null;
 

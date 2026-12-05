@@ -276,7 +276,7 @@ async function main() {
   const backup = backupAt >= 0 ? args[backupAt + 1] : undefined;
   const allowed = new Set(['--apply', '--confirm-synced', '--backup', backup]);
   if (args.some((arg) => !allowed.has(arg)) || (backupAt >= 0 && !backup)) {
-    throw new Error('Usage: node scripts/convert-articles.mjs [--apply --confirm-synced --backup /absolute/path.dump]');
+    throw new Error('Usage: node scripts/upgrades/convert-articles.mjs [--apply --confirm-synced --backup /absolute/path.dump]');
   }
   if (apply && (!args.includes('--confirm-synced') || !backup || !isAbsolute(backup))) {
     throw new Error('Applying requires --confirm-synced and a new absolute --backup path');

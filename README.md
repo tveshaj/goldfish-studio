@@ -179,7 +179,7 @@ The one-off converter changes existing Book and Article IDs and their structured
 
 Sync pending edits on every browser and device, then close Studio tabs before conversion. The server cannot check an offline outbox. If an old queued edit later reaches the server, click the red save indicator to download it for manual recovery; do not clear that browser's site data.
 
-Run `node scripts/convert-item-ids.mjs` for a dry run. After checking the database name, apply with `node scripts/convert-item-ids.mjs --apply --confirm-synced`. The converter accepts only a local PostgreSQL connection and runs in a transaction. If the writer knowingly accepts the risk of unsynced edits, use `--accept-unsynced-risk` instead of `--confirm-synced`. Verify the converted library and public site, create and verify a new Goldfish ZIP backup, and only then remove older server-stored ZIPs. Downloaded ZIPs are not touched.
+Run `node scripts/upgrades/convert-item-ids.mjs` for a dry run. After checking the database name, apply with `node scripts/upgrades/convert-item-ids.mjs --apply --confirm-synced`. The converter accepts only a local PostgreSQL connection and runs in a transaction. If the writer knowingly accepts the risk of unsynced edits, use `--accept-unsynced-risk` instead of `--confirm-synced`. Verify the converted library and public site, create and verify a new Goldfish ZIP backup, and only then remove older server-stored ZIPs. Downloaded ZIPs are not touched.
 
 ## Development
 
@@ -187,7 +187,7 @@ Goldfish uses Next.js, React, PostgreSQL and Drizzle.
 
 | Area | Location |
 | --- | --- |
-| Studio UI | [`public-src/studio/`](public-src/studio/) |
+| Studio UI | [`src/studio/`](src/studio/) |
 | Public website | [`src/app/_site/`](src/app/_site/), [`src/app/[...path]/`](src/app/%5B...path%5D/), [`src/themes.ts`](src/themes.ts) |
 | Server and API | [`src/server/`](src/server/), [`src/app/api/`](src/app/api/) |
 | Database schema and migrations | [`src/server/db/`](src/server/db/), [`drizzle/`](drizzle/) |
