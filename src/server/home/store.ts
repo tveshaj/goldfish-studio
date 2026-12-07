@@ -70,14 +70,16 @@ export function createHome(sql: postgres.Sql) {
     return state();
   }
 
-  // a picture is kept while anything uses it (and for an hour after it came, while it waits to be)
+  // a picture is kept while anything uses it (and for an hour after it came, while it waits to be),
+  // and for a day after an AI app took it off the page, so that page can be put back (src/server/mcp/tools/home.ts)
   async function purgeMedia(): Promise<void> {
     const s = await settings(['home_draft', 'home_published', 'site_image', 'site_icon']);
     const doc = (d: HomeDoc | null) => (d ? mediaOf(d.sections) : []);
     const keep = [...doc(parse(s.home_draft)), ...doc(parse(s.home_published)), s.site_image ?? '', s.site_icon ?? ''].filter(Boolean);
     await sql`delete from site_media where created_at < now() - interval '1 hour'
       and not (id = any(${keep}::text[]))
-      and not exists (select 1 from publications p where p.share_image = site_media.id)`;
+      and not exists (select 1 from publications p where p.share_image = site_media.id)
+      and not exists (select 1 from mcp_kept_media k where k.media_id = site_media.id and k.until > now())`;
   }
 
   async function addMedia(bytes: Uint8Array, type: string): Promise<string> {

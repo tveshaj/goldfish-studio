@@ -1,4 +1,4 @@
-import { bigint, boolean, check, customType, index, integer, pgTable, primaryKey, serial, text, timestamp, unique, uuid, type AnyPgColumn } from 'drizzle-orm/pg-core';
+import { bigint, boolean, check, customType, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, unique, uuid, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 const bytea = customType<{ data: Uint8Array }>({ dataType: () => 'bytea' });
@@ -205,3 +205,121 @@ export const analyticsEvents = pgTable('analytics_events', {
   check('analytics_events_kind', sql`${t.kind} in ('pageview', 'link')`),
   check('analytics_events_target', sql`(${t.kind} = 'link') = (${t.target} is not null)`),
 ]);
+
+// AI connections (docs/mcp-connector.md): the apps that registered, the writer's
+// connections to them, and the tokens and codes the OAuth server hands out.
+// A token is kept only as its SHA-256; the value itself is shown once.
+export const mcpClients = pgTable('mcp_clients', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  redirectUris: jsonb('redirect_uris').$type<string[]>().notNull(),
+  registeredIp: text('registered_ip').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  lastTokenAt: timestamp('last_token_at', { withTimezone: true }),
+});
+
+export const mcpConnections = pgTable('mcp_connections', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clientId: text('client_id').notNull().references(() => mcpClients.id, { onDelete: 'cascade' }),
+  scope: text('scope').notNull(),
+  // how it was approved: in this browser ('browser') or with a device code ('device')
+  via: text('via').notNull().default('browser'),
+  epoch: integer('epoch').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  lastUsedAt: timestamp('last_used_at', { withTimezone: true }).notNull().defaultNow(),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+}, (t) => [
+  check('mcp_connections_scope', sql`${t.scope} in ('goldfish:read', 'goldfish:draft', 'goldfish:publish')`),
+  check('mcp_connections_via', sql`${t.via} in ('browser', 'device')`),
+]);
+
+export const mcpTokens = pgTable('mcp_tokens', {
+  hash: text('hash').primaryKey(),
+  kind: text('kind').notNull(),
+  clientId: text('client_id').notNull().references(() => mcpClients.id, { onDelete: 'cascade' }),
+  connectionId: uuid('connection_id').references(() => mcpConnections.id, { onDelete: 'cascade' }),
+  // a device code's short code, as the writer types it
+  userCode: text('user_code').unique(),
+  data: jsonb('data').$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+}, (t) => [
+  index('mcp_tokens_connection').on(t.connectionId),
+  index('mcp_tokens_expires').on(t.expiresAt),
+  check('mcp_tokens_kind', sql`${t.kind} in ('consent', 'code', 'device', 'access', 'refresh')`),
+]);
+
+// What connected apps did, for the writer's History (kept 90 days)
+export const mcpAudit = pgTable('mcp_audit', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  connectionId: uuid('connection_id').references(() => mcpConnections.id, { onDelete: 'set null' }),
+  clientName: text('client_name').notNull(),
+  tool: text('tool').notNull(),
+  kind: text('kind').notNull(),
+  summary: text('summary').notNull(),
+  detail: text('detail').notNull().default(''),
+  args: jsonb('args').$type<Record<string, unknown>>().notNull().default({}),
+  outcome: text('outcome').notNull(),
+  itemId: text('item_id'),
+  chapterId: text('chapter_id'),
+  // what a publish showed and heard: the review, warnings, the writer's reply, how the preview was seen
+  change: jsonb('change').$type<Record<string, unknown>>(),
+  ms: integer('ms').notNull().default(0),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('mcp_audit_at').on(t.at), index('mcp_audit_connection').on(t.connectionId, t.at)]);
+
+// Fixed-window counters for the connector's rate limits, shared by every instance
+export const mcpRateHits = pgTable('mcp_rate_hits', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  bucket: text('bucket').notNull(),
+  key: text('key').notNull(),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('mcp_rate_hits_lookup').on(t.bucket, t.key, t.at)]);
+
+// What an app is told on its next call: the writer's words won where both changed them
+export const mcpNotices = pgTable('mcp_notices', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  connectionId: uuid('connection_id').notNull().references(() => mcpConnections.id, { onDelete: 'cascade' }),
+  text: text('text').notNull(),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+}, (t) => [index('mcp_notices_pending').on(t.connectionId, t.deliveredAt)]);
+
+// A publish the writer was shown: single use, bound to exactly what was reviewed
+export const mcpPublishTokens = pgTable('mcp_publish_tokens', {
+  hash: text('hash').primaryKey(),
+  connectionId: uuid('connection_id').notNull().references(() => mcpConnections.id, { onDelete: 'cascade' }),
+  kind: text('kind').notNull(),
+  itemId: text('item_id'),
+  payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+  versions: jsonb('versions').$type<Record<string, string>>().notNull(),
+  review: jsonb('review').$type<Record<string, unknown>>().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+}, (t) => [check('mcp_publish_tokens_kind', sql`${t.kind} in ('item', 'home')`)]);
+
+// Pictures the writer gave an app (in the chat or through an upload link)
+export const mcpUploads = pgTable('mcp_uploads', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  connectionId: uuid('connection_id').notNull().references(() => mcpConnections.id, { onDelete: 'cascade' }),
+  purpose: text('purpose').notNull(),
+  itemId: text('item_id'),
+  linkHash: text('link_hash').unique(),
+  mediaId: text('media_id'),
+  bytes: bytea('bytes'),
+  type: text('type'),
+  size: integer('size').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  uploadedAt: timestamp('uploaded_at', { withTimezone: true }),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+}, (t) => [check('mcp_uploads_purpose', sql`${t.purpose} in ('home_section', 'cover')`)]);
+
+// A home picture an app replaced or removed, kept a day so it can be put back
+export const mcpKeptMedia = pgTable('mcp_kept_media', {
+  mediaId: text('media_id').primaryKey(),
+  connectionId: uuid('connection_id').references(() => mcpConnections.id, { onDelete: 'set null' }),
+  until: timestamp('until', { withTimezone: true }).notNull(),
+});

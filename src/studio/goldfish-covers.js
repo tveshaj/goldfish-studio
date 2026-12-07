@@ -1,6 +1,6 @@
 /*
  * Goldfish Studio editorial cover generator.
- * Replaces NEO's covers.js at build time (scripts/build-studio.mjs) while keeping
+ * Loaded in place of NEO's covers.js (scripts/build-studio.mjs) while keeping
  * the window.NeoCovers interface expected by vendor/neo (shelf, print) and editor-host.js.
  *
  * Uploaded user covers (coverMode === 'image') bypass this generator entirely.

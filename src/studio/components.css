@@ -94,12 +94,16 @@
 
 .gs-input,
 :is(.sa-field, .hb-field, .pm-field, .pm-add-form, .pm-tags, .th-font, .sg-profile, .gs-dialog label) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
-  display: block; width: 100%; height: var(--gs-control); padding: 0 var(--gs-space-3);
+  display: block; width: 100%; padding-inline: var(--gs-space-3);
   background: var(--gs-field); border: 1px solid var(--gs-edge); border-radius: var(--gs-radius);
   color: var(--gs-text-strong); font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
   transition: border-color var(--gs-fast) var(--gs-ease);
 }
-:is(.sa-field, .hb-field, .pm-field, .pm-tags, .gs-dialog label) textarea { height: auto; min-height: 80px; padding: 10px var(--gs-space-3); resize: vertical; }
+/* height and block padding are split by kind so neither rule outranks the other */
+.gs-input:not(textarea),
+:is(.sa-field, .hb-field, .pm-field, .pm-add-form, .pm-tags, .th-font, .sg-profile, .gs-dialog label) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select) { height: var(--gs-control); padding-block: 0; }
+textarea.gs-input,
+:is(.sa-field, .hb-field, .pm-field, .pm-add-form, .pm-tags, .th-font, .sg-profile, .gs-dialog label) textarea { min-height: 80px; padding-block: var(--gs-field-inset); resize: vertical; }
 :is(.gs-input, .sa-field, .hb-field, .pm-field, .pm-add-form, .pm-tags, .th-font, .sg-profile, .gs-dialog label) :is(input, select, textarea):hover:not(:disabled, :focus) { border-color: var(--gs-edge-strong); }
 :is(.sa-field, .hb-field, .pm-field, .pm-add-form, .pm-tags, .th-font, .sg-profile, .gs-dialog label) :is(input, select, textarea):focus,
 .gs-input:focus { outline: none; border-color: var(--gs-accent); }

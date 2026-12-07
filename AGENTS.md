@@ -12,6 +12,7 @@ A web CMS for one writer, in the family of WordPress and Ghost: a studio (`/stud
 | Login | `src/app/login/` (Next, own scoped `login.css`) |
 | Brand logos (final artwork, `-on-dark` / `-on-light`) | `public/brand/` |
 | Server logic and API | `src/server/`, `src/app/api/` |
+| AI connector (MCP): OAuth, tools, sign-in and upload pages | `src/server/mcp/`, `src/app/api/mcp/`, `src/app/oauth/`, `src/app/upload/`, `src/app/.well-known/`; spec in `docs/mcp-connector.md` |
 | Tests | `tests/` (vitest), `e2e/` (Playwright, Chromium + WebKit) |
 
 ## NEO is an ingredient

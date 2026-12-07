@@ -29,7 +29,11 @@ const config: NextConfig = {
     '/api/analytics/send': ['./vendor/dbip/dbip-country-lite.mmdb.gz'],
     // the studio applies database updates itself, so the migrations ship with it
     '/api/gf-studio/maintenance': ['./drizzle/**'],
+    // an app's publish draws the built-in cover from the studio's own file (src/server/covers.ts)
+    '/api/mcp': ['./src/studio/goldfish-covers.js', './vendor/neo/styles.css', './vendor/neo/fonts/**'],
   },
+  // (a native canvas: loaded by Node, not bundled)
+  serverExternalPackages: ['@napi-rs/canvas'],
   outputFileTracingExcludes: { '*': ['./.goldfish/**'] },
   async rewrites() {
     // (before the category page, which would otherwise take the feed's address as a category's)
@@ -48,6 +52,26 @@ const config: NextConfig = {
           { key: 'Content-Security-Policy', value: studioCsp },
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
           { key: 'Cache-Control', value: 'private, no-cache' },
+        ],
+      },
+      {
+        // the pages where the writer lets an AI app in: never inside another site's frame
+        source: '/oauth/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'no-store' },
+        ],
+      },
+      {
+        // an AI app's picture upload link (src/app/upload): the same
+        source: '/upload/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'no-store' },
         ],
       },
     ];

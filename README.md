@@ -139,6 +139,19 @@ Events are stored in the `analytics_events` table, which is not part of library 
 
 Installations that used the earlier Umami-based analytics keep its data in the PostgreSQL `goldfish_umami` schema, which Goldfish no longer reads. Once it is no longer needed, drop it with `drop schema goldfish_umami cascade`.
 
+## Connected AI apps
+
+An AI app (Claude, ChatGPT, Gemini, Antigravity, Cursor, VS Code, or any app that speaks the [Model Context Protocol](https://modelcontextprotocol.io)) can read the library, edit books and articles alongside the writer, arrange the home page, and publish with the writer's yes. It works on words, not on the site: it can't touch settings, themes, fonts, redirects, narration, backups or the account, and it can't delete an item or a chapter.
+
+- **Turning it on:** **Studio → Connected apps → Allow AI apps to connect**. It is off by default; while off, the connector's addresses answer 404. It needs HTTPS (or `localhost`); the address apps use comes from `SITE_URL`, or else the request's host.
+- **Connecting:** **Connect an app** gives a prompt to paste into the app. The app sends the writer to a Goldfish sign-in page, where they choose **Read only**, **Read and edit drafts** (chosen to begin with) or **Read, edit and publish with my yes**. Terminal apps get a code to enter at `/oauth/device/verify`. There are no API keys.
+- **Editing:** apps edit paragraph by paragraph, and the open editor shows their changes within seconds. If the writer and an app change the same words at once, the writer's stand and the app's go to the item's Darlings. A snapshot is kept before an app's first edit to a chapter, then every 10 minutes while it works.
+- **Publishing:** only apps given **Read, edit and publish with my yes** can publish; a drafts-only app leaves publishing to the writer in the studio. An app that can publish must show the server's review, every warning and a preview, then ask. Publishes that touch narration, or take a whole item off the site, are handed back to the writer in the studio.
+- **Pictures:** only ones the writer gives or asks for. Covers stay Goldfish's built-in cover unless the writer asks; the server draws it with the same code the studio uses.
+- **Oversight:** the **History** shows what each app did, including the review the writer saw before a publish and their reply. **Revoke** ends one app; **Disconnect all** or changing the password ends them all; turning connections off stops every app at once until it is turned back on.
+
+The design and its guardrails are in [docs/mcp-connector.md](docs/mcp-connector.md). The connector address is `<site>/api/mcp`.
+
 ## Backups and narration
 
 Library backups are Goldfish ZIP archives stored in the same database, not independent database backups. Books use `book-…/book.json`; articles use `article-…/article.json`. Their compact IDs encode the UTC year and month and a shared per-month sequence, for example `article-1ABaa`. IDs are unique within one library, not across installations. The ZIP format is not a desktop NEO library. Import merges active items and shelves; it does not restore items in Trash. Existing IDs are skipped and cross-type ID collisions are rejected; archives with older-format IDs cannot be imported. Backups cover the library, not the entire site. Keep separate PostgreSQL backups for a deployment and verify that you can restore them.

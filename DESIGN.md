@@ -49,6 +49,7 @@ A 4px grid: `--gs-space-1` 4, `-2` 8, `-3` 12, `-4` 16, `-5` 24, `-6` 32, `-7` 4
 | Token | Value | Used by |
 |---|---|---|
 | `--gs-control` | 40 | Buttons, inputs, selects, the save bar's buttons |
+| `--gs-field-inset` | 9 | A textarea's top and bottom padding, so its first line sits where an input's text does |
 | `--gs-control-sm` | 32 | Small buttons, icon buttons, tabs, chips, the bars' buttons |
 | `--gs-row` | 56 | Minimum height of a list row |
 | `--gs-bar` | 40 | The studio's top bar and the editor's header |
@@ -138,7 +139,7 @@ Links take the size of the words around them; in a header or bar they get a 32px
 
 ### Fields
 
-- An input, select or textarea is 40px tall (textarea grows from 80px), on `--gs-field`, with a `--gs-edge` border.
+- An input, select or textarea is 40px tall (textarea grows from 80px), on `--gs-field`, with a `--gs-edge` border. A textarea's text starts `--gs-field-inset` from its top, level with an input's text.
 - On focus the border turns gold; with keyboard focus a gold ring is added.
 - `.gs-label` sits above the field and `.gs-hint` sits under it.
 - An error, `.gs-error`, sits under the field and sets `aria-invalid` on it.
@@ -238,6 +239,8 @@ The sticky foot of a page with unsaved changes: a status on the left and the act
 - **Search and AI:** Site → General sets site-wide crawler and search-indexing requests. Publish → Details offers each per-item switch only when its site-wide block is off; saved per-item choices remain in place when hidden. The AI request covers the item's public address and a book's chapters and feed, but not shared feeds or listings; crawlers can ignore it.
 - **Options:** Studio → Options is the writer's editor options as an inline form: Studio preferences, Features, Writing, then Language and size, closed by the save bar. Nothing reaches the editor until Save changes; leaving with unsaved changes asks first, naming the page. Reset to defaults fills in the defaults for everything but the two languages, and still waits for Save. Inside a book, the editor's own Options… dialog stays, in the studio's look.
 - **Shortcuts:** Studio → Shortcuts lists the editor's keys by group as `.gs-row`s, with the label on the left and `.gs-kbd` keys on the right. It follows the features turned on in Options.
+- **Connected apps:** Studio → Connected apps opens like Options: the AI connections switch, House style and History as inline `.gs-row` sections. Below a rule, connected apps are cards (`.sc-card`, two to a row where there is room), each with its access badge (Read, Edit drafts, or Edit and publish), when it was last used and Revoke; with none, a first-run box explains what apps can and can't do and offers Connect an app. Connect an app is a three-step dialog: pick the app, copy its prompt (a read-only textarea and Copy), then wait while the screen checks for the new connection. The History groups an app's reads of one item into one line, labels each entry's kind with `.sc-kind`, and keeps what a publish showed the writer behind a "What you were shown" disclosure. The sign-in and upload pages an app sends the writer to are Next pages in the login page's look (`src/app/oauth/oauth.css`), not studio screens.
+- **Agents in the editor:** an app's edit to the open book shows in NEO's hint line ("<App> is editing <chapter>"), never as a dialog, so the writer's typing is never interrupted.
 - **Destructive flow:** a destructive button on the row opens a dialog, which confirms with a danger button. Trash holds what can still be restored.
 - **Publish panel:**
   - A full-page dialog: the item's title in the head, a sidebar of places, the chosen view, and a foot saying what Publish will do.

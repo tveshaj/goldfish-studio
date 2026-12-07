@@ -430,7 +430,7 @@ test('Narration tab is hidden in Studio when narration is unavailable on the ser
     route.fulfill({ json: { result: { available: false, enabled: false, aiEnabled: false } } }),
   );
   await tab(page, 'Studio');
-  await expect(page.locator('.sa-subtabs a')).toHaveText(['Profile', 'Backups', 'Options', 'Shortcuts', 'About']);
+  await expect(page.locator('.sa-subtabs a')).toHaveText(['Profile', 'Connected apps', 'Backups', 'Options', 'Shortcuts', 'About']);
   await page.goto('/studio/#studio/narration');
   await expect(page).toHaveURL(/#studio$/);
   await expect(page.locator('.sa-subtabs a[aria-current]')).toHaveText('Profile');

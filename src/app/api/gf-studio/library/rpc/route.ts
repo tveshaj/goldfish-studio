@@ -6,6 +6,7 @@ import { ArticleConversionRequiredError, createLibrary, LibraryError } from '@/s
 import { redirects } from '@/server/moved';
 import { lockRecordings, narrationSettings } from '@/server/narration/settings';
 import { pathOf } from '@/server/publish';
+import { appEditedChapters, appMetaChanges, keepAppMeta, noteMerge } from '@/server/mcp/notices';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,18 @@ const METHODS: Record<string, (a: Args) => Promise<unknown>> = {
   readBookMeta: (a) => library().readBookMeta(a[0]),
   readBookMetas: (a) => library().readBookMetas(a[0]),
   readBookBundle: (a) => library().readBookBundle(a[0]),
-  writeBookMeta: (a) => library().writeBookMeta(a[0], a[1], a[2]),
+  // (a title or cover an app changed while the item was open stays, unless the writer changed it too;
+  // the connector's lookups never stand in the way of the writer's own save)
+  writeBookMeta: async (a) => {
+    if (typeof a[0] === 'string' && a[1] && typeof a[1] === 'object' && !Array.isArray(a[1])) {
+      const changes = await appMetaChanges(a[0]).catch(() => new Map());
+      if (changes.size) {
+        const disk = (await library().readBookMeta(a[0]).catch(() => null)) as Record<string, unknown> | null;
+        if (disk) keepAppMeta(a[1] as Record<string, unknown>, disk, changes);
+      }
+    }
+    return library().writeBookMeta(a[0], a[1], a[2]);
+  },
   deleteBook: async (a) => db().begin(async (tx) => {
     if (typeof a[0] !== 'string') throw new LibraryError('Choose an item to delete.');
     const bookId = a[0];
@@ -58,8 +70,25 @@ const METHODS: Record<string, (a: Args) => Promise<unknown>> = {
     return gone;
   },
   chapterStamps: (a) => library().chapterStamps(a[0]),
+  // the stamps, and which chapters an app edited lately (web-bridge.js keeps theirs while typed in)
+  chapterStampsSeen: async (a) => {
+    const [stamps, byApp] = await Promise.all([library().chapterStamps(a[0]), typeof a[0] === 'string' ? appEditedChapters(a[0]).catch((): string[] => []) : []]);
+    return { stamps, byApp };
+  },
   readChapter: (a) => library().readChapter(a[0], a[1]),
-  writeChapter: (a) => library().writeChapter(a[0], a[1], a[2], a[3]),
+  // a save that crossed an app's edit is merged; what was set aside is the app's to hear about
+  // (only an app's edit is merged with; another device's change keeps NEO's own handling)
+  writeChapter: async (a) => {
+    const byApp = typeof a[0] === 'string' && typeof a[1] === 'string' && typeof a[3] === 'string'
+      ? (await appEditedChapters(a[0]).catch((): string[] => [])).includes(a[1]) : false;
+    const r = await library().writeChapter(a[0], a[1], a[2], a[3], { merge: byApp });
+    if (r && typeof r === 'object' && 'merged' in r) {
+      const displaced = r.displaced ?? [];
+      if (displaced.length && typeof a[0] === 'string' && typeof a[1] === 'string') await noteMerge(a[0], a[1], displaced).catch((err) => console.error('mcp merge notice', err));
+      return { merged: r.merged };
+    }
+    return r;
+  },
   deleteChapter: (a) => library().deleteChapter(a[0], a[1]),
   readAux: (a) => library().readAux(a[0], a[1]),
   writeAux: (a) => library().writeAux(a[0], a[1], a[2], a[3]),

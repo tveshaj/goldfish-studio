@@ -134,6 +134,20 @@
       "when": 1796636137609,
       "tag": "0018_fine_celestials",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796649710424,
+      "tag": "0019_rare_dakota_north",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796656721317,
+      "tag": "0020_brief_beyonder",
+      "breakpoints": true
     }
   ]
 }

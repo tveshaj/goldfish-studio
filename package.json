@@ -24,6 +24,8 @@
     "@farscrl/hunspell-wasm": "1.0.1",
     "@fontsource/jost": "^5.3.0",
     "@microsoft/focusgroup-polyfill": "^1.6.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/canvas": "^1.2.1",
     "@oddbird/css-anchor-positioning": "^0.10.2",
     "@oddbird/popover-polyfill": "^0.7.3",
     "@titan-design/speech-g2p": "0.2.0",
@@ -39,12 +41,14 @@
     "jszip": "^3.10.2",
     "mmdb-lib": "^3.0.5",
     "next": "^15.5.29",
+    "node-diff3": "4.0.0",
     "onnxruntime-node": "1.31.1",
     "phonemize": "2.0.1",
     "postgres": "^4.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanitize-html": "^2.18.2"
+    "sanitize-html": "^2.18.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@fontsource/caladea": "^5.3.0",

@@ -39,6 +39,7 @@
   /* ---- sizes ---- */
   --gs-control-sm: 32px;  /* small buttons, icon buttons, tabs, chips, the bars' buttons */
   --gs-control: 40px;     /* buttons, inputs, selects */
+  --gs-field-inset: calc((var(--gs-control) - var(--gs-line-md)) / 2 - 1px);  /* a textarea's top and bottom padding: its first line sits where an input's text does */
   --gs-row: 56px;         /* a list's rows */
   --gs-bar: 40px;         /* the studio's bar and the editor's header */
   --gs-icon: 16px;

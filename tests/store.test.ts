@@ -202,15 +202,28 @@ describe.each(backends)('library store (%s)', (_name, make) => {
     await expect(lib.writeChapter(bookId, 'ch-1', 'words')).rejects.toBeInstanceOf(LibraryError);
   });
 
-  it('hands back a chapter another device changed, and writes nothing over it', async () => {
-    expect(await lib.writeChapter(bookId, 'ch-1', '<p>first</p>')).toBe(true);
-    expect(await lib.writeChapter(bookId, 'ch-1', '<p>theirs</p>', '<p>first</p>')).toBe(true);
-    // this device still thinks the chapter holds "first"
-    expect(await lib.writeChapter(bookId, 'ch-1', '<p>mine</p>', '<p>first</p>')).toEqual({ conflict: '<p>theirs</p>' });
-    expect(await lib.readChapter(bookId, 'ch-1')).toBe('<p>theirs</p>');
-    // told what is there, the save goes through
-    expect(await lib.writeChapter(bookId, 'ch-1', '<p>mine</p>', '<p>theirs</p>')).toBe(true);
-    expect(await lib.readChapter(bookId, 'ch-1')).toBe('<p>mine</p>');
+  it('merges a save with a change it crossed, and keeps in Darlings what both changed', async () => {
+    const base = '<p>one</p><p>two</p><p>three</p>';
+    expect(await lib.writeChapter(bookId, 'ch-1', base)).toBe(true);
+    // another device (or an app) changes the first paragraph
+    expect(await lib.writeChapter(bookId, 'ch-1', '<p>one, theirs</p><p>two</p><p>three</p>', base)).toBe(true);
+    // this device still thinks the chapter holds the base, and changes the last one: both stand
+    expect(await lib.writeChapter(bookId, 'ch-1', '<p>one</p><p>two</p><p>three, mine</p>', base)).toEqual({
+      merged: '<p>one, theirs</p><p>two</p><p>three, mine</p>', displaced: [],
+    });
+    expect(await lib.readChapter(bookId, 'ch-1')).toBe('<p>one, theirs</p><p>two</p><p>three, mine</p>');
+
+    // both change the same words: this save's paragraph stands whole, theirs goes to Darlings whole
+    const now = '<p>one, theirs</p><p>two</p><p>three, mine</p>';
+    expect(await lib.writeChapter(bookId, 'ch-1', '<p>one, theirs</p><p>two, theirs</p><p>three, mine</p>', now)).toBe(true);
+    expect(await lib.writeChapter(bookId, 'ch-1', '<p>one, theirs</p><p>two, mine</p><p>three, mine</p>', now)).toEqual({
+      merged: '<p>one, theirs</p><p>two, mine</p><p>three, mine</p>', displaced: ['<p>two, theirs</p>'],
+    });
+    const darlings = await lib.readJSON(bookId, 'darlings', []) as { html: string; chapterId: string }[];
+    expect(darlings[0]).toMatchObject({ html: '<p>two, theirs</p>', chapterId: 'ch-1' });
+
+    // an app's own edit never merges: it is handed the stored text to apply its edit to again
+    expect(await lib.writeChapter(bookId, 'ch-1', '<p>app</p>', base, { merge: false })).toEqual({ conflict: '<p>one, theirs</p><p>two, mine</p><p>three, mine</p>' });
   });
 
   it('takes a repeated save, and a save over a wordless chapter, without calling it a conflict', async () => {

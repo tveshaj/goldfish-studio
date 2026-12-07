@@ -83,7 +83,7 @@
   // The empty key is the view its main tab opens on.
   const SUBS = {
     site: [['analytics', 'Analytics', siteAnalytics], ['content', 'Content', siteContent], ['home', 'Home page', (p) => window.GoldfishSiteBuilder.home(p)], ['theme', 'Theme', (p) => window.GoldfishSiteBuilder.theme(p)], ['redirects', 'Redirects', siteRedirects], ['general', 'General', siteGeneral]],
-    studio: [['', 'Profile', settingsProfile], ['narration', 'Narration', settingsNarration], ['backups', 'Backups', settingsBackups], ['options', 'Options', settingsOptions], ['shortcuts', 'Shortcuts', settingsShortcuts], ['about', 'About', settingsAbout]]
+    studio: [['', 'Profile', settingsProfile], ['connected-apps', 'Connected apps', (p) => window.GoldfishConnectedApps.page(p)], ['narration', 'Narration', settingsNarration], ['backups', 'Backups', settingsBackups], ['options', 'Options', settingsOptions], ['shortcuts', 'Shortcuts', settingsShortcuts], ['about', 'About', settingsAbout]]
   };
   // addresses that moved, and where they are now
   const MOVED = {

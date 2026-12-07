@@ -389,7 +389,11 @@
 
     /* ---------- chapters ---------- */
     readChapter: (bookId, chId) => S.read('readChapter', [bookId, chId], `ch:${bookId}/${chId}`),
-    chapterStamps: (bookId) => rpc('chapterStamps', bookId),
+    // (a chapter the writer is typing in keeps the stamp NEO last saw: see editor-host.js, collab)
+    chapterStamps: async (bookId) => {
+      const { stamps, byApp } = await rpc('chapterStampsSeen', bookId);
+      return window.Studio && window.Studio.collab ? window.Studio.collab.stamps(bookId, stamps, byApp) : stamps;
+    },
     writeChapter: (bookId, chId, html, expected) => S.write({
       method: 'writeChapter', args: [bookId, chId, html, expected === undefined ? null : expected], key: `ch:${bookId}/${chId}`, view: html, exp: 3
     }),

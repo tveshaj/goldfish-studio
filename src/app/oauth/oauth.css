@@ -1,0 +1,25 @@
+/* The sign-in pages AI apps send the writer to (Studio → Connected apps), in the door's own
+   look: login.css provides the room, this adds the choices. Scoped to .gs-oauth. */
+.gs-oauth { max-width: 520px; }
+.gs-oauth form { max-width: none; }
+.gs-oauth h1.gs-oauth-title { margin: 0 0 8px; font: 500 20px/28px var(--gs-font); color: var(--gs-text-strong); }
+.gs-oauth .gs-oauth-hint { margin: 0 0 24px; color: var(--gs-text-muted); font: 400 13px/20px var(--gs-font); }
+.gs-oauth fieldset { margin: 0 0 24px; padding: 0; border: 0; }
+.gs-oauth legend { margin-bottom: 12px; padding: 0; font: 500 13px/20px var(--gs-font); color: var(--gs-text-strong); }
+.gs-oauth .gs-oauth-choice { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 2px 8px; align-items: start; cursor: pointer; }
+.gs-oauth .gs-oauth-choice + .gs-oauth-choice { margin-top: 12px; }
+.gs-oauth .gs-oauth-choice input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--gs-accent); }
+.gs-oauth .gs-oauth-choice strong { font-weight: 500; color: var(--gs-text-strong); }
+.gs-oauth .gs-oauth-choice span { grid-column: 2; color: var(--gs-text-muted); }
+.gs-oauth .gs-oauth-never { margin: 0 0 24px; padding: 16px; border: 1px solid var(--gs-line); border-radius: 10px; }
+.gs-oauth .gs-oauth-never p { margin: 0 0 8px; font-weight: 500; color: var(--gs-text-strong); }
+.gs-oauth .gs-oauth-never ul { margin: 0; padding-left: 18px; }
+.gs-oauth .gs-oauth-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.gs-oauth .gs-oauth-actions button.gs-oauth-deny { border-color: transparent; background: none; color: var(--gs-text-muted); }
+.gs-oauth .gs-oauth-actions button.gs-oauth-deny:hover { color: var(--gs-text-strong); background: var(--gs-hover); }
+.gs-oauth .gs-oauth-code { width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--gs-edge); border-radius: 6px; background: var(--gs-field); color: var(--gs-text-strong); font: 500 20px/28px var(--gs-font); letter-spacing: 0.2em; text-align: center; text-transform: uppercase; }
+.gs-oauth .gs-oauth-code:focus { border-color: var(--gs-accent); outline: none; }
+.gs-oauth form.gs-oauth-enter { display: flex; flex-direction: column; gap: 16px; max-width: 360px; }
+.gs-oauth .gs-oauth-done { color: var(--gs-text-strong); }
+.gs-oauth .gs-oauth-file { width: 100%; padding: 12px; border: 1px dashed var(--gs-edge); border-radius: 6px; background: var(--gs-field); color: var(--gs-text); font: 400 13px/20px var(--gs-font); }
+.gs-oauth .gs-oauth-failed { color: var(--gs-danger-text); }

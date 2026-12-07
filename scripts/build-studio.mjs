@@ -34,8 +34,6 @@ fs.rmSync(out, { recursive: true, force: true });
 // ---- the window, as it is ----
 const { APP_FILES } = createRequire(import.meta.url)(path.join(neo, 'scripts', 'app-files.js'));
 for (const f of [...APP_FILES, 'manuscript.js', 'styles.css', 'i18n.js', 'whats-new.json']) copy(path.join(neo, f), path.join(out, f));
-// Goldfish Studio's framed editorial cover generator stands in for NEO's covers.js
-copy(path.join(web, 'covers.js'), path.join(out, 'covers.js'));
 copyDir(path.join(neo, 'fonts'), path.join(out, 'fonts'));
 copyDir(path.join(neo, 'locales'), path.join(out, 'locales'));
 fs.rmSync(path.join(out, 'locales', '_template.json'), { force: true });
@@ -268,6 +266,8 @@ swap('<title>NEO</title>', `<title>${BRAND}</title>`);
 swap('<h1>NEO</h1>', `<h1>${BRAND}</h1>`);
 swap('title="Import .docx, .txt, or .md manuscripts"><span aria-hidden="true">&#8681;</span> <span data-i18n>Import</span>', 'title="Import manuscripts as new books or scripts"><span aria-hidden="true">&#8681;</span> <span>Import manuscript</span>');
 swap('<body>', '<body>\n  <script src="studio/platform.js"></script>');
+// Goldfish Studio's framed editorial cover generator (studio/goldfish-covers.js) stands in for NEO's covers.js
+swap('<script src="covers.js"></script>', '<script src="studio/goldfish-covers.js"></script>');
 swap('<link rel="stylesheet" href="styles.css" />', [
   '<meta name="viewport" content="width=device-width, initial-scale=1" />',
   '  <meta name="color-scheme" content="dark" />',
@@ -289,7 +289,7 @@ swap('<link rel="stylesheet" href="styles.css" />', [
 swap('<script src="i18n.js"></script>', [
   '<script src="jszip.min.js"></script>',
   '<script src="i18n.js"></script>',
-  ...['library-wait.js', 'build-info.js', 'outbox.js', 'web-bridge.js', 'editor-host.js', 'import-core.js', 'menu-core.js', 'dialog.js', 'import-dialog.js', 'presence.js', 'navigation.js', 'about.js', 'web-menu.js', 'page-meta.js', 'publish.js', 'trash.js', 'site-builder.js', 'admin.js'].map((f) => `<script src="studio/${f}"></script>`),
+  ...['library-wait.js', 'build-info.js', 'outbox.js', 'web-bridge.js', 'editor-host.js', 'import-core.js', 'menu-core.js', 'dialog.js', 'import-dialog.js', 'presence.js', 'navigation.js', 'about.js', 'web-menu.js', 'page-meta.js', 'publish.js', 'trash.js', 'site-builder.js', 'connected-apps.js', 'admin.js'].map((f) => `<script src="studio/${f}"></script>`),
 ].join('\n  '));
 // The host keeps /studio files for a week under fixed names, so each script and sheet the page
 // names carries its contents' hash: a deploy fetches exactly the files it changed. (Files NEO

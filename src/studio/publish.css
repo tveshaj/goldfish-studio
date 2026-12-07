@@ -101,7 +101,7 @@
   flex: 1; min-width: 0; height: calc(var(--gs-control) - 2px); padding: 0 var(--gs-space-3); background: none; border: 0;
   color: var(--gs-text-strong); font: inherit; resize: vertical;
 }
-.sp-field textarea { height: auto; padding: 10px var(--gs-space-3); }
+.sp-field textarea { height: auto; padding-block: var(--gs-field-inset); }
 .sp-field :is(input, textarea):focus { outline: none; }
 .sp-prefix + input { padding-left: 0; }
 .sp-field input:disabled { color: var(--gs-text-muted); }

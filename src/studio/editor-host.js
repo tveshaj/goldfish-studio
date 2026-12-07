@@ -166,7 +166,7 @@
   };
 
   const covers = {
-    // a book's cover as the shelf shows it: the writer's own picture, or NEO's drawn one
+    // a book's cover as the shelf shows it: the writer's own picture, or Goldfish's drawn one (goldfish-covers.js)
     async picture(it) {
       if (coverMode(it) === 'image') {
         const url = coverUrl(it);
@@ -316,5 +316,97 @@
     };
   }
 
-  window.Studio = { editor, library: shelf, covers, options, shortcuts, t };
+  // ---- an AI app editing alongside the writer (docs/mcp-connector.md, Editing alongside the writer) ----
+  // NEO re-reads a chapter whose stamp changed, and keeps a twin of it when the page has unsaved
+  // words. So while a chapter an app edited lately is busy (unsaved, or typed in a moment ago) its
+  // stamp is reported as it was: the writer's next save is merged on the server, and the merged text comes back on
+  // a later look. When an app edits the open book, NEO is asked to look now (its own focus
+  // refresh), and the caret is kept on its paragraph if paragraphs arrived above it.
+  const collab = (() => {
+    let lastKey = 0;
+    const typed = () => { lastKey = Date.now(); };
+    document.addEventListener('keydown', typed, true);
+    document.addEventListener('input', typed, true);
+    const reported = new Map();
+    const busy = (chId) => {
+      try {
+        // eslint-disable-next-line no-undef
+        return chapterHTML[chId] !== savedHTML[chId] || (chId === currentChapterId && Date.now() - lastKey < 1500);
+      } catch { return false; }
+    };
+    function stamps(bookId, real, byApp) {
+      if (!real || typeof real !== 'object') return real;
+      const out = { ...real };
+      const apps = new Set(Array.isArray(byApp) ? byApp : []);
+      for (const chId of Object.keys(out)) {
+        const key = bookId + '/' + chId;
+        // eslint-disable-next-line no-undef
+        const before = reported.has(key) ? reported.get(key) : (typeof diskStamps === 'object' ? diskStamps[chId] : undefined);
+        if (apps.has(chId) && busy(chId) && before !== undefined) { out[chId] = before; held.add(chId); }
+        else reported.set(key, out[chId]);
+      }
+      return out;
+    }
+    // once the writer pauses and the page is saved, NEO looks again and takes the merged chapter
+    const held = new Set();
+    setInterval(() => {
+      if (!held.size || [...held].some(busy)) return;
+      held.clear();
+      window.dispatchEvent(new Event('focus'));
+    }, 1000);
+
+    function caretSpot() {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return null;
+      const node = sel.getRangeAt(0).startContainer;
+      const p = (node.nodeType === Node.TEXT_NODE ? node.parentElement : node)?.closest?.('.chapter-body > p');
+      if (!p) return null;
+      return { chapter: p.closest('.chapter')?.dataset.id, text: p.textContent, offset: sel.getRangeAt(0).startOffset };
+    }
+    function keepCaret(spot) {
+      if (!spot) return;
+      const now = caretSpot();
+      if (now && now.text === spot.text) return;
+      const body = document.querySelector(`.chapter[data-id="${CSS.escape(spot.chapter || '')}"] .chapter-body`);
+      const p = body && [...body.querySelectorAll(':scope > p')].find((x) => x.textContent === spot.text);
+      if (!p) return;
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      let left = spot.offset;
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (left <= n.length) { const r = document.createRange(); r.setStart(n, left); r.collapse(true); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); return; }
+        left -= n.length;
+      }
+    }
+
+    let since = new Date().toISOString();
+    let timer = null;
+    async function look() {
+      timer = null;
+      let wait = 60000;
+      try {
+        // eslint-disable-next-line no-undef
+        const open = typeof book === 'object' && book && book.id;
+        if (open && document.visibilityState === 'visible') {
+          const res = await fetch(`/api/gf-studio/mcp/activity?book=${encodeURIComponent(open)}&since=${encodeURIComponent(since)}`, { credentials: 'same-origin' });
+          const data = res.ok ? (await res.json()).result : null;
+          if (data && data.enabled) {
+            wait = data.recent ? 5000 : 10000;
+            if (data.edits.length) {
+              since = data.edits[0].at;
+              const e = data.edits[0];
+              window.GoldfishBridge.say(`${e.app} is editing ${e.where}`, 5000);
+              const spot = caretSpot();
+              window.dispatchEvent(new Event('focus'));
+              setTimeout(() => keepCaret(spot), 1200);
+            }
+          }
+        }
+      } catch { /* the next look tries again */ }
+      timer = setTimeout(look, wait);
+    }
+    timer = setTimeout(look, 5000);
+    return { stamps };
+  })();
+
+  window.Studio = { editor, library: shelf, covers, options, shortcuts, t, collab };
 })();

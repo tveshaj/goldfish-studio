@@ -76,8 +76,34 @@
     s.appendChild(el('p', 'sa-hint', 'Your front page, one section after another. You choose the sections and what they say; the theme decides how they look. Changes wait for Publish.'));
     const wrap = s.appendChild(el('div', 'hb'));
     wrap.appendChild(el('p', 'sa-hint', 'Opening your home page…'));
-    call('/api/gf-studio/site/home').then((h) => { if (wrap.isConnected) builder(wrap, h); })
+    call('/api/gf-studio/site/home').then((h) => { if (wrap.isConnected) { builder(wrap, h); homePresence(wrap); } })
       .catch((err) => { wrap.textContent = ''; wrap.appendChild(el('p', 'sa-hint', failure(err))); });
+  }
+
+  // While this screen is open, AI apps are told so, and warn the writer before writing the draft
+  // (docs/mcp-connector.md, Open in the studio). The same advisory presence items use, under ~home.
+  function homePresence(wrap) {
+    const entry = { bookId: '~home', instanceId: crypto.randomUUID() };
+    const send = (action) => fetch('/api/gf-studio/presence', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...entry, action })
+    }).catch(() => { /* advisory: the next beat tries again */ });
+    const bye = () => navigator.sendBeacon('/api/gf-studio/presence', new Blob([JSON.stringify({ ...entry, action: 'leave' })], { type: 'application/json' }));
+    send('enter');
+    const beat = setInterval(() => {
+      if (wrap.isConnected) { send('renew'); return; }
+      clearInterval(beat);
+      window.removeEventListener('pagehide', bye);
+      send('leave');
+    }, 30000);
+    // (leaving the screen is noticed at the next beat; closing the tab at once)
+    window.addEventListener('pagehide', bye);
+    window.addEventListener('hashchange', function gone() {
+      if (wrap.isConnected) return;
+      window.removeEventListener('hashchange', gone);
+      clearInterval(beat);
+      window.removeEventListener('pagehide', bye);
+      send('leave');
+    });
   }
 
   function builder(wrap, h) {

@@ -1,5 +1,6 @@
 import type { Backend, Files } from './files';
 import { COUNTERS, nextItemId, parseItemId, validCounters } from './item-ids.mjs';
+import { mergeChapter } from './merge';
 
 // NEO's disk rules (vendor/neo/main.js, the "IPC" section), kept on rows
 // instead of files. The window's saves depend on every answer here being
@@ -471,14 +472,25 @@ export function createLibrary(backend: Backend) {
     // `expected` is the text the window last read or wrote. When the stored
     // chapter holds something else, nothing is written and that text goes
     // back, so the window keeps it as a chapter of its own first.
-    writeChapter: (bookId: unknown, chId: unknown, html: unknown, expected?: unknown) => tx(async (f) => {
+    // A save that crossed another change merges with it (./merge.ts): what both changed goes
+    // ours, and theirs is kept in Darlings. `merge: false` (an app's own edits) refuses instead,
+    // handing the stored text back to apply the edits to again.
+    writeChapter: (bookId: unknown, chId: unknown, html: unknown, expected?: unknown, opts: { merge?: boolean } = {}) => tx(async (f) => {
       await requireItem(f, bookId);
       const file = bookPath(bookId, 'chapters', libName(chId) + '.html');
       const body = text(html, 'chapter');
       await f.lock(file);
       if (typeof expected === 'string') {
         const cur = (await f.read(file))?.content ?? null;
-        if (cur !== null && chapterDiverged(cur, expected, body)) return { conflict: cur };
+        if (cur !== null && chapterDiverged(cur, expected, body)) {
+          if (opts.merge === false) return { conflict: cur };
+          const merged = mergeChapter(expected, body, cur);
+          await f.write(file, merged.html);
+          if (merged.displaced.length) {
+            await addDarling(f, bookId, chId, merged.displaced.join(''), 'Kept when your edit and another change met');
+          }
+          return { merged: merged.html, displaced: merged.displaced };
+        }
       }
       await f.write(file, body);
       return true;
@@ -597,22 +609,26 @@ export function createLibrary(backend: Backend) {
     // chapter: they go to the book's Darlings rather than nowhere
     keepInDarlings: (bookId: unknown, chId: unknown, html: unknown) => tx(async (f) => {
       await requireItem(f, bookId);
-      const path = bookPath(bookId, 'darlings.json');
-      const body = text(html, 'chapter');
-      await f.lock(path);
-      const list = await readJSONFile(f, path, []);
-      const entry = {
-        id: 'd-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-        html: body,
-        text: body.replace(/<\/p>/g, '\n\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().slice(0, 2000),
-        chapterId: libName(chId),
-        chapterLabel: 'Unsaved words from another browser',
-        date: new Date().toISOString(),
-      };
-      await writeJSONFile(f, path, [entry, ...(Array.isArray(list) ? list : [])]);
+      await addDarling(f, bookId, chId, text(html, 'chapter'), 'Unsaved words from another browser');
       return true;
     }),
   };
+}
+
+// Words kept aside in the item's Darlings, newest first
+async function addDarling(f: Files, bookId: unknown, chId: unknown, body: string, label: string) {
+  const path = bookPath(bookId, 'darlings.json');
+  await f.lock(path);
+  const list = await readJSONFile(f, path, []);
+  const entry = {
+    id: 'd-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    html: body,
+    text: body.replace(/<\/p>/g, '\n\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().slice(0, 2000),
+    chapterId: libName(chId),
+    chapterLabel: label,
+    date: new Date().toISOString(),
+  };
+  await writeJSONFile(f, path, [entry, ...(Array.isArray(list) ? list : [])]);
 }
 
 function snapshotDir(bookId: unknown, name: unknown): string {

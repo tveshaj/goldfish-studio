@@ -272,7 +272,7 @@ test('the shelf has its own way around, and a reload stays where it was', async 
 
   await tab(page, 'Studio');
   await expect(page.locator(`${view} h2`)).toHaveText('Studio');
-  await expect(page.locator('.sa-subtabs a')).toHaveText(['Profile', 'Narration', 'Backups', 'Options', 'Shortcuts', 'About']);
+  await expect(page.locator('.sa-subtabs a')).toHaveText(['Profile', 'Connected apps', 'Narration', 'Backups', 'Options', 'Shortcuts', 'About']);
   await expect(page.locator(`${view} h3`)).toHaveText(['Your details', 'Password']);
   await tab(page, 'Studio', 'About');
   await expect(page.locator(`${view} h3`)).toHaveText(['Goldfish Studio']);
