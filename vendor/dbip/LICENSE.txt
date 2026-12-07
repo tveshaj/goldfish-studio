@@ -1,0 +1,9 @@
+dbip-country-lite.mmdb.gz is the DB-IP IP to Country Lite database, December 2026 edition,
+from https://db-ip.com/db/download/ip-to-country-lite
+
+IP Geolocation by DB-IP (https://db-ip.com)
+
+Licensed under the Creative Commons Attribution 4.0 International License:
+https://creativecommons.org/licenses/by/4.0/
+
+Goldfish reads it unchanged to find the approximate country of a reader for site analytics.

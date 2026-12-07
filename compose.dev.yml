@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: goldfish_dev
+      POSTGRES_USER: goldfish
+      POSTGRES_PASSWORD: ${GOLDFISH_LOCAL_DB_PASSWORD:?Run pnpm run setup to configure local PostgreSQL.}
+    ports:
+      - "127.0.0.1:${GOLDFISH_LOCAL_DB_PORT:?Run pnpm run setup to configure local PostgreSQL.}:5432"
+    volumes:
+      - goldfish_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goldfish -d goldfish_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  goldfish_dev_data:

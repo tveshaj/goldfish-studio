@@ -1,0 +1,1 @@
+ALTER TABLE "studio_account" DROP COLUMN "email";

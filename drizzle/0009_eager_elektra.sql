@@ -1,0 +1,1 @@
+ALTER TABLE "publications" ADD COLUMN "block_ai" boolean DEFAULT false NOT NULL;

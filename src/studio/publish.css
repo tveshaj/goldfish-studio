@@ -1,0 +1,205 @@
+/* The Publish panel and the + dialog (publish.js), in the studio's tokens and pieces. */
+
+/* + : a book or an article */
+.goldfish-new .gs-hint { margin: 0; }
+.goldfish-new label { margin-bottom: var(--gs-space-2); }
+
+/* changes not yet on the site: a dot on the book */
+.goldfish-dot {
+  position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gs-accent); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55);
+}
+
+/* a modal <dialog> the size of the page */
+#goldfish-publish {
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  grid-template-rows: auto 1fr auto;
+  background: var(--gs-bg); color: var(--gs-text);
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+#goldfish-publish[open] { display: grid; }
+#goldfish-publish::backdrop { background: none; }
+#goldfish-publish:focus { outline: none; } /* (it holds focus only while its content is redrawn) */
+#goldfish-publish :is(a, button):focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+
+/* its head: what is being published, and the way out (as tall as the studio's bar is, with its buttons) */
+.sp-top {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gs-space-5);
+  min-height: 64px; padding: var(--gs-space-3) var(--gs-space-5);
+  background: var(--gs-surface); border-bottom: 1px solid var(--gs-line);
+}
+.sp-names { display: flex; align-items: baseline; gap: var(--gs-space-3); min-width: 0; }
+.sp-kicker { font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); color: var(--gs-accent-text); }
+.sp-top h2 {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: var(--gs-medium) var(--gs-text-xl)/var(--gs-line-xl) var(--gs-font); color: var(--gs-text-strong);
+}
+.sp-sub { font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); color: var(--gs-text-muted); white-space: nowrap; }
+
+.sp-body { display: grid; grid-template-columns: 320px 1fr; min-height: 0; }
+.sp-body.sp-overview, .sp-body:has(> .sp-note) { display: block; overflow-y: auto; padding: var(--gs-space-6) var(--gs-space-5); }
+.sp-note { max-width: var(--gs-form); margin: var(--gs-space-7) auto; color: var(--gs-text-muted); text-align: center; }
+
+/* a list of what can be published: rows of the studio's height */
+.sp-items { max-width: 720px; margin: 0 auto; }
+.sp-item {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--gs-space-4); width: 100%;
+  min-height: var(--gs-row); padding: var(--gs-space-2) var(--gs-space-2);
+  background: none; border: 0; border-bottom: 1px solid var(--gs-line); color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.sp-item:hover { background: var(--gs-hover); }
+.sp-item-title { font: var(--gs-regular) var(--gs-text-lg)/var(--gs-line-lg) var(--gs-font); color: var(--gs-text-strong); }
+.sp-item-type { font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); color: var(--gs-text-muted); }
+
+/* the left column: the chapters, ticked to go */
+.sp-side { overflow-y: auto; padding: var(--gs-space-4) var(--gs-space-2) var(--gs-space-5); border-right: 1px solid var(--gs-line); background: var(--gs-surface); }
+.sp-row { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: var(--gs-space-1); min-height: var(--gs-control-sm); padding: 0 var(--gs-space-2); border-radius: var(--gs-radius); }
+.sp-row:hover { background: var(--gs-hover); }
+.sp-row.current { background: var(--gs-selected); }
+.sp-row-name {
+  padding: 6px 0; background: none; border: 0; color: var(--gs-text); font: inherit; text-align: left; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sp-row.current .sp-row-name { color: var(--gs-text-strong); }
+.sp-row.sp-part .sp-row-name { font-weight: var(--gs-medium); color: var(--gs-text-muted); }
+/* Details, Article and Narration: places to go, with no box beside them */
+.sp-row.sp-place { grid-template-columns: 1fr auto; gap: var(--gs-space-2); min-height: var(--gs-control); }
+.sp-row.sp-place .sp-row-name { padding: var(--gs-space-2) 0; }
+.sp-list-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: var(--gs-space-4) var(--gs-space-2) var(--gs-space-2); padding-top: var(--gs-space-4); border-top: 1px solid var(--gs-line);
+  font: var(--gs-medium) var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); color: var(--gs-text-muted);
+}
+
+/* how each piece stands: words, each in its own colour */
+.sp-state { font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); white-space: nowrap; color: var(--gs-text-muted); }
+.sp-state.st-published { color: var(--gs-success-text); }
+.sp-state.st-changed { color: var(--gs-accent-text); }
+.sp-state.st-removed { color: var(--gs-danger-text); }
+
+/* the right column: the piece chosen */
+.sp-main { overflow-y: auto; padding: var(--gs-space-6) var(--gs-space-7) 64px; }
+.sp-main > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+.sp-main h3 { margin-bottom: var(--gs-space-1); font: var(--gs-medium) var(--gs-text-xl)/var(--gs-line-xl) var(--gs-font); color: var(--gs-text-strong); }
+.sp-main > .sp-hint { margin-bottom: var(--gs-space-5); }
+.sp-warn {
+  margin-bottom: var(--gs-space-5); padding: var(--gs-space-3) var(--gs-space-4);
+  border: 1px solid var(--gs-danger-edge); border-radius: var(--gs-radius-lg); color: var(--gs-danger-text);
+}
+
+/* its fields: an address has its site before it, inside the field's own border */
+.sp-field { display: block; margin-bottom: var(--gs-space-4); }
+.sp-field-row {
+  display: flex; align-items: center; min-height: var(--gs-control);
+  background: var(--gs-field); border: 1px solid var(--gs-edge); border-radius: var(--gs-radius);
+  transition: border-color var(--gs-fast) var(--gs-ease);
+}
+.sp-field-row:hover:not(:focus-within) { border-color: var(--gs-edge-strong); }
+.sp-field-row:focus-within { border-color: var(--gs-accent); }
+.sp-prefix { padding-left: var(--gs-space-3); color: var(--gs-text-muted); white-space: nowrap; }
+.sp-field input, .sp-field textarea {
+  flex: 1; min-width: 0; height: calc(var(--gs-control) - 2px); padding: 0 var(--gs-space-3); background: none; border: 0;
+  color: var(--gs-text-strong); font: inherit; resize: vertical;
+}
+.sp-field textarea { height: auto; padding: 10px var(--gs-space-3); }
+.sp-field :is(input, textarea):focus { outline: none; }
+.sp-prefix + input { padding-left: 0; }
+.sp-field input:disabled { color: var(--gs-text-muted); }
+.sp-field .sp-hint { margin-top: var(--gs-space-2); }
+.sp-address-more { display: flex; flex-wrap: wrap; gap: var(--gs-space-1) var(--gs-space-4); }
+.sp-address-more:empty { display: none; }
+.sp-was del { text-decoration: line-through; color: var(--gs-danger-text); }
+
+.sp-cover { margin-top: var(--gs-space-5); }
+.sp-covers { display: flex; gap: var(--gs-space-5); margin-top: var(--gs-space-4); }
+.sp-covers[hidden] { display: none; }
+.sp-covers figure { margin: 0; }
+.sp-covers img { display: block; width: 160px; border-radius: 3px; box-shadow: var(--gs-shadow-2); }
+.sp-covers figcaption { margin-top: var(--gs-space-2); font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); color: var(--gs-text-muted); }
+/* Details: Site → General's groups (admin.css .sg-group), in the panel's main column */
+.sp-main > .sp-details { max-width: var(--gs-column); }
+.sp-main:has(.gs-section-jump) { scroll-padding-top: calc(var(--gs-control-sm) + var(--gs-space-6)); }
+.sp-details .gs-section-jump { top: calc(-1 * var(--gs-space-6)); margin: var(--gs-space-4) 0 var(--gs-space-2); }
+.sp-details .sg-group { scroll-margin-top: 0; }
+.sp-details .sg-fields .sp-field:last-child { margin-bottom: 0; }
+.sp-details .sp-count { position: static; display: block; margin-bottom: var(--gs-space-1); text-align: right; }
+.sp-details .sp-cover, .sp-details .pm-own { margin-top: 0; }
+.sp-title-changed {
+  margin: var(--gs-space-4) 0 0; padding: var(--gs-space-3) var(--gs-space-4);
+  border: 1px solid color-mix(in srgb, var(--gs-accent) 35%, transparent); border-radius: var(--gs-radius-lg); color: var(--gs-text);
+}
+.sp-title-changed p { margin: 0 0 var(--gs-space-1); }
+.sp-title-changed p:last-child { margin: 0; }
+@media (max-width: 1200px) { .sp-details .sg-group { grid-template-columns: minmax(0, 1fr); gap: var(--gs-space-3); padding: var(--gs-space-5) 0; } }
+
+.sp-doc-head { display: grid; grid-template-columns: 1fr auto; column-gap: var(--gs-space-4); align-items: start; margin-bottom: var(--gs-space-5); }
+.sp-doc-head .sp-hint { grid-column: 1; }
+.sp-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: var(--gs-space-2); }
+/* a chapter's narration, one line above its text, leading to Narration */
+.sp-voice-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--gs-space-2); margin-bottom: var(--gs-space-5); color: var(--gs-text-muted); }
+.sp-voice-status { color: var(--gs-text-strong); }
+.sp-voice-open { margin-left: var(--gs-space-2); }
+
+/* Narration: a book's published chapters, then one chapter's recordings */
+.sp-voice-back { margin-bottom: var(--gs-space-3); }
+.sp-voice-page > .sp-hint { margin-bottom: var(--gs-space-5); }
+.sp-voice-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--gs-line); }
+.sp-voice-row { grid-template-columns: 1fr auto; }
+.sp-voice-name {
+  padding: 0; background: none; border: 0; text-align: left; cursor: pointer;
+  font: var(--gs-regular) var(--gs-text-lg)/var(--gs-line-lg) var(--gs-font); color: var(--gs-text-strong);
+}
+.sp-voice-name:hover { color: var(--gs-accent-text); }
+
+.sp-narration h4 { margin: 0; color: var(--gs-text-strong); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); }
+.sp-narration .sp-hint { margin: var(--gs-space-1) 0 0; }
+.sp-narration-source { padding: var(--gs-space-4) 0; border-top: 1px solid var(--gs-line); }
+.sp-narration-fields { display: flex; flex-wrap: wrap; gap: var(--gs-space-4); margin-top: var(--gs-space-4); }
+.sp-narration-fields > div { flex: 1 1 var(--gs-setting); min-width: 0; }
+.sp-narration-file { display: block; width: 100%; max-width: 100%; min-height: var(--gs-control); color: var(--gs-text); font: inherit; }
+.sp-narration-file:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+.sp-narration-progress { display: block; max-width: 100%; margin: var(--gs-space-2) 0; accent-color: var(--gs-accent); }
+.sp-narration-progress[hidden] { display: none; }
+.sp-narration-recording { margin-bottom: var(--gs-space-4); padding: var(--gs-space-4); }
+.sp-narration-recording p { margin: 0 0 var(--gs-space-2); color: var(--gs-text-strong); font-weight: var(--gs-medium); }
+.sp-narration-recording audio { display: block; width: 100%; max-width: 100%; }
+.sp-narration-recording .sp-narration-compare-label { margin-top: var(--gs-space-4); }
+.sp-narration-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--gs-space-2); margin-top: var(--gs-space-3); }
+
+/* the chapter on its page, as the writer knows it (the writing's own face, not the studio's) */
+.sp-doc {
+  padding: 40px var(--gs-space-7); border-radius: var(--gs-radius-sm); background: var(--paper); color: var(--ink);
+  font-family: var(--body-font); font-size: 16px; line-height: 1.7;
+}
+.sp-doc p { margin-bottom: var(--gs-space-3); }
+.sp-doc p:last-child { margin-bottom: 0; }
+.sp-doc ins, .sp-doc .sp-add { text-decoration: none; background: color-mix(in srgb, #2e9e4f 26%, transparent); }
+.sp-doc del, .sp-doc .sp-del { text-decoration: line-through; text-decoration-color: color-mix(in srgb, #d6453d 70%, transparent); background: color-mix(in srgb, #d6453d 22%, transparent); }
+.sp-doc ins, .sp-doc del { padding: 1px 2px; border-radius: 2px; }
+.sp-doc .sp-add, .sp-doc .sp-del { padding: var(--gs-space-1) var(--gs-space-2); margin-left: calc(-1 * var(--gs-space-2)); margin-right: calc(-1 * var(--gs-space-2)); border-radius: 3px; }
+.sp-title-change { font: var(--gs-text-md)/var(--gs-line-md) var(--gs-font); }
+
+/* its foot: what will happen, and the button that does it (the studio's save bar) */
+.sp-foot {
+  display: flex; align-items: center; justify-content: flex-end; gap: var(--gs-space-5);
+  min-height: 64px; padding: var(--gs-space-3) var(--gs-space-5);
+  border-top: 1px solid var(--gs-line); background: var(--gs-surface);
+}
+.sp-summary { margin-right: auto; color: var(--gs-text); }
+
+@media (max-width: 760px) {
+  .sp-body { grid-template-columns: 1fr; grid-template-rows: minmax(120px, 34vh) 1fr; }
+  .sp-side { border-right: 0; border-bottom: 1px solid var(--gs-line); }
+  .sp-main { padding: var(--gs-space-5) var(--gs-space-4) var(--gs-space-7); }
+  .sp-details .gs-section-jump { top: calc(-1 * var(--gs-space-5)); }
+  .sp-doc { padding: var(--gs-space-5) var(--gs-space-4); }
+  .sp-sub { display: none; }
+  .sp-doc-head { grid-template-columns: 1fr; }
+  .sp-actions { grid-column: 1; grid-row: auto; margin-top: var(--gs-space-3); }
+  /* the summary takes its own line; the link and buttons share the next */
+  .sp-foot { flex-wrap: wrap; row-gap: var(--gs-space-2); }
+  .sp-summary { flex-basis: 100%; }
+}
+.sp-view { white-space: nowrap; }
+
+body.light .sp-doc { box-shadow: var(--gs-shadow-2); }

@@ -1,0 +1,378 @@
+/* Goldfish Studio's pieces, built from tokens.css: the one button, field, tab, chip, card,
+   badge, dialog and save bar every studio screen is made of. A screen's own sheet places
+   them; it does not restyle them. */
+
+/* ---------- buttons ---------- */
+
+.gs-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--gs-space-2);
+  height: var(--gs-control); padding: 0 var(--gs-space-4);
+  border: 1px solid transparent; border-radius: var(--gs-radius); background: none;
+  color: var(--gs-text); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--gs-fast) var(--gs-ease), border-color var(--gs-fast) var(--gs-ease), color var(--gs-fast) var(--gs-ease), transform var(--gs-fast) var(--gs-ease);
+}
+.gs-btn--sm { height: var(--gs-control-sm); padding: 0 var(--gs-space-3); }
+.gs-btn:active:not(:disabled) { transform: translateY(1px); }
+.gs-btn:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+.gs-btn:disabled, .gs-btn[aria-disabled="true"] { opacity: var(--gs-disabled); cursor: default; }
+
+/* the one thing to press: gold */
+.gs-btn--primary { background: var(--gs-accent); color: var(--gs-on-accent); font-weight: var(--gs-strong); }
+.gs-btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--gs-accent) 88%, #fff); }
+/* the other things to do */
+.gs-btn--secondary { border-color: var(--gs-edge); }
+.gs-btn--secondary:hover:not(:disabled) { border-color: var(--gs-edge-strong); background: var(--gs-hover); color: var(--gs-text-strong); }
+/* the way out, and the small things beside a row */
+.gs-btn--tertiary { color: var(--gs-text-muted); }
+.gs-btn--tertiary:hover:not(:disabled) { background: var(--gs-hover); color: var(--gs-text-strong); }
+/* what cannot be undone: red, filled where it is the question's answer, words where it sits on a row */
+.gs-btn--danger { background: var(--gs-danger); color: var(--gs-on-danger); font-weight: var(--gs-strong); }
+.gs-btn--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--gs-danger) 88%, #fff); }
+.gs-btn--destructive { color: var(--gs-danger-text); }
+.gs-btn--destructive:hover:not(:disabled) { color: var(--gs-danger-text); background: color-mix(in srgb, var(--gs-danger) 14%, transparent); }
+
+/* an icon alone: 16px in a 32px square, named by its aria-label */
+.gs-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: var(--gs-control-sm); height: var(--gs-control-sm); padding: 0;
+  border: 0; border-radius: var(--gs-radius); background: none; color: var(--gs-text-muted); cursor: pointer;
+  transition: background-color var(--gs-fast) var(--gs-ease), color var(--gs-fast) var(--gs-ease);
+}
+.gs-icon-btn:hover:not(:disabled) { background: var(--gs-hover); color: var(--gs-text-strong); }
+.gs-icon-btn:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+.gs-icon-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* the icons: one 1.5px-stroke set, drawn in the words' colour */
+.gs-i::before {
+  content: ""; display: block; flex: none; width: var(--gs-icon); height: var(--gs-icon);
+  background: currentColor; -webkit-mask: var(--gs-i) center / contain no-repeat; mask: var(--gs-i) center / contain no-repeat;
+}
+.gs-i-up { --gs-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13V3M3.5 7.5 8 3l4.5 4.5'/%3E%3C/svg%3E"); }
+.gs-i-down { --gs-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3.5 8.5 8 13l4.5-4.5'/%3E%3C/svg%3E"); }
+.gs-i-close { --gs-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E"); }
+.gs-i-grip { --gs-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3E%3Ccircle cx='6' cy='4' r='1.2'/%3E%3Ccircle cx='10' cy='4' r='1.2'/%3E%3Ccircle cx='6' cy='8' r='1.2'/%3E%3Ccircle cx='10' cy='8' r='1.2'/%3E%3Ccircle cx='6' cy='12' r='1.2'/%3E%3Ccircle cx='10' cy='12' r='1.2'/%3E%3C/svg%3E"); }
+.gs-i-plus { --gs-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E"); }
+.gs-i-minus { --gs-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M3 8h10'/%3E%3C/svg%3E"); }
+.gs-i-edit { --gs-i: url("/studio/icons/pencil.svg"); }
+.gs-i-trash { --gs-i: url("/studio/icons/trash-2.svg"); }
+.gs-i-check { --gs-i: url("/studio/icons/check.svg"); }
+.gs-i-chevron { --gs-i: url("/studio/icons/chevron-right.svg"); }
+
+/* Studio icons use Lucide. */
+#goldfish-view .gs-i-up { --gs-i: url("/studio/icons/arrow-up.svg"); }
+#goldfish-view .gs-i-down { --gs-i: url("/studio/icons/arrow-down.svg"); }
+#goldfish-view .gs-i-grip { --gs-i: url("/studio/icons/grip-vertical.svg"); }
+#goldfish-view .gs-i-plus { --gs-i: url("/studio/icons/plus.svg"); }
+#goldfish-view .gs-i-minus { --gs-i: url("/studio/icons/minus.svg"); }
+#goldfish-publish .gs-i-close { --gs-i: url("/studio/icons/x.svg"); }
+#goldfish-publish .gs-i-plus { --gs-i: url("/studio/icons/plus.svg"); }
+#goldfish-view .gs-i::before, #goldfish-publish .gs-i::before { forced-color-adjust: none; }
+#goldfish-publish .pm-add-open { display: inline-flex; align-items: center; gap: var(--gs-space-1); }
+
+/* words that act: gold, the size of the words around them */
+.gs-link {
+  padding: 0; border: 0; background: none; color: var(--gs-accent-text);
+  font: inherit; text-decoration: none; text-underline-offset: 3px; cursor: pointer;
+}
+.gs-link:hover { text-decoration: underline; }
+.gs-link:focus-visible { outline: var(--gs-focus); outline-offset: 2px; border-radius: 2px; }
+/* a way somewhere, not a thing to do: muted words that come forward under the pointer */
+.gs-link--quiet { display: inline-flex; align-items: center; color: var(--gs-text-muted); white-space: nowrap; transition: color var(--gs-fast) var(--gs-ease); }
+.gs-link--quiet:hover { color: var(--gs-text-strong); }
+/* the arrow after a link that leaves for another tab */
+.gs-out { margin-left: var(--gs-space-1); font-size: var(--gs-text-sm); }
+.gs-out--icon {
+  display: inline-block; width: var(--gs-icon); height: var(--gs-icon);
+  vertical-align: middle; background: currentColor;
+  -webkit-mask: url("/studio/icons/square-arrow-up-right-exit.svg") center / contain no-repeat;
+  mask: url("/studio/icons/square-arrow-up-right-exit.svg") center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+/* ---------- fields ---------- */
+
+.gs-input,
+:is(.sa-field, .hb-field, .pm-field, .pm-add-form, .pm-tags, .th-font, .sg-profile, .gs-dialog label) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  display: block; width: 100%; height: var(--gs-control); padding: 0 var(--gs-space-3);
+  background: var(--gs-field); border: 1px solid var(--gs-edge); border-radius: var(--gs-radius);
+  color: var(--gs-text-strong); font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  transition: border-color var(--gs-fast) var(--gs-ease);
+}
+:is(.sa-field, .hb-field, .pm-field, .pm-tags, .gs-dialog label) textarea { height: auto; min-height: 80px; padding: 10px var(--gs-space-3); resize: vertical; }
+:is(.gs-input, .sa-field, .hb-field, .pm-field, .pm-add-form, .pm-tags, .th-font, .sg-profile, .gs-dialog label) :is(input, select, textarea):hover:not(:disabled, :focus) { border-color: var(--gs-edge-strong); }
+:is(.sa-field, .hb-field, .pm-field, .pm-add-form, .pm-tags, .th-font, .sg-profile, .gs-dialog label) :is(input, select, textarea):focus,
+.gs-input:focus { outline: none; border-color: var(--gs-accent); }
+/* the border's tint alone is too faint to be the only sign of where the keys are going */
+:is(.sa-field, .hb-field, .pm-field, .pm-add-form, .pm-tags, .th-font, .sg-profile, .sp-field, .gs-dialog label) :is(input, select, textarea):focus-visible,
+.gs-input:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+:is(.sa-field, .hb-field, .pm-field) :is(input, textarea):disabled { opacity: var(--gs-disabled); }
+::placeholder { color: var(--gs-text-faint); opacity: 1; }
+
+/* a field's name, the words under it, and what is wrong with it */
+.gs-label, .sa-field-name, .sp-field-name, .gs-dialog label {
+  display: block; margin-bottom: var(--gs-space-2);
+  font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); color: var(--gs-text);
+}
+.gs-hint, .sa-hint, .sp-hint {
+  display: block; max-width: var(--gs-form);
+  font: var(--gs-regular) var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); color: var(--gs-text-muted);
+}
+.gs-error { display: block; margin-top: var(--gs-space-1); font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); color: var(--gs-danger-text); }
+.gs-error:empty { display: none; }
+[aria-invalid="true"] { border-color: var(--gs-danger-text) !important; }
+
+/* a box to tick: 16px, gold when ticked, its words beside it */
+.gs-check, .sp-check, .pm-check, .hb-toggle {
+  display: flex; align-items: center; gap: var(--gs-space-2);
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); color: var(--gs-text); cursor: pointer;
+}
+:is(.gs-check, .sp-check, .pm-check, .hb-toggle, .sp-row) input[type="checkbox"] {
+  flex: none; width: var(--gs-check); height: var(--gs-check); margin: 0; accent-color: var(--gs-accent); cursor: pointer;
+}
+
+/* a switch, for a setting that is on or off: its words and hint on the left, a 32px track at the
+   row's end, gold when on. <input type="checkbox" switch role="switch">: the attribute is native
+   only in Safari, so every browser gets this same drawing and the role says what it is */
+.gs-switch { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gs-space-5); align-items: start; }
+.gs-switch > label {
+  grid-column: 1;
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); color: var(--gs-text); cursor: pointer;
+}
+.gs-switch input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; position: relative;
+  grid-column: 2; grid-row: 1 / span 2;
+  width: var(--gs-switch); height: var(--gs-switch-h); margin: calc((var(--gs-line-md) - var(--gs-switch-h)) / 2) 0 0;
+  border: 1px solid var(--gs-edge-strong); border-radius: var(--gs-radius-pill);
+  background: var(--gs-field); cursor: pointer;
+  transition: background-color var(--gs-fast) var(--gs-ease), border-color var(--gs-fast) var(--gs-ease);
+}
+.gs-switch input[type="checkbox"]::before {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: calc(var(--gs-switch-h) - 6px); height: calc(var(--gs-switch-h) - 6px);
+  border-radius: 50%; background: var(--gs-text-muted);
+  transition: translate var(--gs-base) var(--gs-ease), background-color var(--gs-fast) var(--gs-ease);
+}
+.gs-switch:has(> label:hover, > input:hover) input[type="checkbox"]:not(:checked) { border-color: var(--gs-text-muted); }
+.gs-switch:has(> label:hover, > input:hover) input[type="checkbox"]:not(:checked)::before { background: var(--gs-text); }
+.gs-switch input[type="checkbox"]:checked { border-color: var(--gs-accent); background: var(--gs-accent); }
+.gs-switch input[type="checkbox"]:checked::before { translate: calc(var(--gs-switch) - var(--gs-switch-h)) 0; background: var(--gs-on-accent); }
+.gs-switch input[type="checkbox"]:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+.gs-switch-hint { grid-column: 1; margin-top: var(--gs-space-1); }
+
+/* a setting in one row, like a switch's: its name and hint on the left, its control (a select,
+   a stepper) at the row's end; on a narrow screen the control drops under the words */
+.gs-setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gs-space-5); align-items: center; }
+.gs-setting-name {
+  grid-column: 1;
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); color: var(--gs-text);
+}
+.gs-setting > .gs-hint { grid-column: 1; margin-top: var(--gs-space-1); }
+.gs-setting-control { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+select.gs-setting-control { width: var(--gs-setting); }
+@media (max-width: 640px) {
+  .gs-setting { grid-template-columns: minmax(0, 1fr); }
+  .gs-setting-control { grid-column: 1; grid-row: auto; justify-self: start; margin-top: var(--gs-space-2); }
+}
+
+/* one of a few, all in sight: a fieldset whose legend is the field's name, a 16px circle per option */
+.gs-radios { min-width: 0; margin: 0; padding: 0; border: 0; }
+.gs-radios > legend { padding: 0; }
+.gs-radio {
+  display: flex; align-items: center; gap: var(--gs-space-2); width: fit-content;
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); color: var(--gs-text); cursor: pointer;
+}
+.gs-radio + .gs-radio { margin-top: var(--gs-space-2); }
+.gs-radio input[type="radio"] { flex: none; width: var(--gs-check); height: var(--gs-check); margin: 0; accent-color: var(--gs-accent); cursor: pointer; }
+.gs-radio input[type="radio"]:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+.gs-radios > .gs-hint { margin-top: var(--gs-space-2); }
+@media (forced-colors: active) {
+  .gs-switch input[type="checkbox"] { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+  .gs-switch input[type="checkbox"]::before { background: CanvasText; }
+  .gs-switch input[type="checkbox"]:checked { border-color: Highlight; background: Highlight; }
+  .gs-switch input[type="checkbox"]:checked::before { background: HighlightText; }
+  .gs-switch input[type="checkbox"]:focus-visible { outline-color: CanvasText; }
+}
+
+/* ---------- tabs: words over a line, the chosen one underlined in gold ---------- */
+
+.gs-tabs { position: relative; display: flex; gap: var(--gs-space-5); overflow-x: auto; scrollbar-width: none; }
+.gs-tabs::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gs-line);
+}
+.gs-tab {
+  position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center;
+  height: var(--gs-control-sm); padding: 0; margin: 0;
+  border: 0; border-bottom: 2px solid transparent; background: none;
+  color: var(--gs-text-muted); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  text-decoration: none; cursor: pointer; transition: color var(--gs-fast) var(--gs-ease), border-color var(--gs-fast) var(--gs-ease);
+}
+.gs-tab:hover { color: var(--gs-text-strong); }
+.gs-tab[aria-current], .gs-tab[aria-selected="true"] { color: var(--gs-text-strong); border-bottom-color: var(--gs-accent); }
+.gs-tab:focus-visible { outline: var(--gs-focus); outline-offset: -2px; border-radius: var(--gs-radius-sm); }
+
+/* ---------- chips: a choice, or a thing chosen ---------- */
+
+.gs-chip {
+  display: inline-flex; align-items: center; gap: var(--gs-space-1); flex: none;
+  height: var(--gs-control-sm); padding: 0 var(--gs-space-3);
+  border: 1px solid var(--gs-edge); border-radius: var(--gs-radius-sm); background: none;
+  color: var(--gs-text); font: var(--gs-regular) var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font);
+  text-decoration: none; cursor: pointer; transition: border-color var(--gs-fast) var(--gs-ease), color var(--gs-fast) var(--gs-ease);
+}
+button.gs-chip:hover, a.gs-chip:hover { border-color: var(--gs-edge-strong); color: var(--gs-text-strong); }
+.gs-chip:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+.gs-chip:has(.gs-icon-btn) { padding-right: 0; }
+.gs-chip .gs-icon-btn { width: 28px; height: 28px; }
+
+/* ---------- section-jump strip ---------- */
+
+.gs-section-jump {
+  position: sticky; z-index: var(--gs-z-bar);
+  display: flex; gap: var(--gs-space-5); overflow-x: auto; scrollbar-width: thin;
+  padding: var(--gs-space-2) var(--gs-space-1);
+  background: var(--gs-bg); border-bottom: 1px solid var(--gs-line);
+}
+.gs-section-jump .gs-tab { font: var(--gs-medium) var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); }
+
+/* ---------- a card, and a list's rows ---------- */
+
+.gs-card { border: 1px solid var(--gs-line); border-radius: var(--gs-radius-lg); background: var(--gs-raised); }
+/* something the writer should do: the words on the left, a gold edge, its actions at the trailing end */
+.gs-alert {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gs-space-3) var(--gs-space-5);
+  padding: var(--gs-space-3) var(--gs-space-4); border: 1px solid var(--gs-line); border-left: 3px solid var(--gs-accent);
+  border-radius: var(--gs-radius-lg); background: var(--gs-raised); font: var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+.gs-alert-words { flex: 1 1 320px; min-width: 0; }
+.gs-alert-title { margin: 0; color: var(--gs-text-strong); font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); }
+.gs-alert-detail { margin: var(--gs-space-1) 0 0; color: var(--gs-text-muted); font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); }
+.gs-alert-detail:empty { display: none; }
+.gs-alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gs-space-2) var(--gs-space-3); }
+.gs-row {
+  display: grid; align-items: center; gap: var(--gs-space-1) var(--gs-space-4);
+  min-height: var(--gs-row); padding: var(--gs-space-2) 0; border-top: 1px solid var(--gs-line);
+}
+
+/* ---------- the Goldfish logo: both variants drawn, the room's one shown ---------- */
+
+.gs-logo { display: inline-flex; flex: none; height: var(--gs-logo); }
+.gs-logo--icon { height: var(--gs-logo-icon); }
+.gs-logo img { display: block; width: auto; height: 100%; }
+.gs-logo .gs-logo-on-light, body.light .gs-logo .gs-logo-on-dark { display: none; }
+body.light .gs-logo .gs-logo-on-light { display: block; }
+
+/* ---------- a mark on a name ---------- */
+
+.gs-badge {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--gs-radius-sm);
+  background: color-mix(in srgb, var(--gs-accent) 18%, transparent); color: var(--gs-accent-text);
+  font: var(--gs-medium) var(--gs-text-xs)/var(--gs-line-xs) var(--gs-font);
+}
+
+/* ---------- a key to press ---------- */
+
+.gs-kbd {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 var(--gs-space-2);
+  border: 1px solid var(--gs-edge); border-bottom-width: 2px; border-radius: var(--gs-radius-sm);
+  background: var(--gs-field); color: var(--gs-text-strong);
+  font: var(--gs-medium) var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); white-space: nowrap;
+}
+
+/* ---------- nothing here yet ---------- */
+
+.gs-empty {
+  padding: var(--gs-space-6); border: 1px dashed var(--gs-edge); border-radius: var(--gs-radius-lg);
+  color: var(--gs-text-muted); font: var(--gs-text-md)/var(--gs-line-md) var(--gs-font); text-align: center;
+}
+
+/* ---------- a dialog (dialog.js) ---------- */
+
+.gs-dialog {
+  width: min(480px, calc(100vw - 32px)); max-height: 85vh; overflow-y: auto;
+  padding: var(--gs-space-6); border: 1px solid var(--gs-edge); border-radius: var(--gs-radius-xl);
+  background: var(--gs-raised); color: var(--gs-text); box-shadow: var(--gs-shadow-3);
+  font: var(--gs-regular) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+}
+.gs-dialog h2 {
+  margin: 0 0 var(--gs-space-2); color: var(--gs-text-strong);
+  font: var(--gs-medium) var(--gs-text-xl)/var(--gs-line-xl) var(--gs-font); text-wrap: balance;
+}
+.gs-dialog p { margin: 0 0 var(--gs-space-4); }
+.gs-dialog label { margin-bottom: var(--gs-space-2); }
+.gs-dialog label > :is(input, select, textarea) { margin-top: var(--gs-space-2); }
+.gs-dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--gs-space-2); margin-top: var(--gs-space-5); }
+
+/* a shared file-selection area for import dialogs */
+.gs-import-drop {
+  display: grid; justify-items: center; gap: var(--gs-space-3); padding: var(--gs-space-5);
+  border: 1px dashed var(--gs-edge-strong); border-radius: var(--gs-radius-lg);
+  background: var(--gs-field); text-align: center;
+}
+.gs-import-drop.is-dragging { border-color: var(--gs-accent); background: var(--gs-selected); }
+.gs-import-drop p { margin: 0; }
+.gs-import-selected { margin-top: var(--gs-space-4) !important; overflow-wrap: anywhere; }
+
+/* two or three ways to begin, side by side */
+.gs-choices { display: flex; gap: var(--gs-space-3); }
+.gs-choice {
+  flex: 1; display: grid; gap: var(--gs-space-1); align-content: start; padding: var(--gs-space-4);
+  border: 1px solid var(--gs-edge); border-radius: var(--gs-radius-lg); background: var(--gs-bg);
+  color: var(--gs-text); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color var(--gs-fast) var(--gs-ease);
+}
+.gs-choice:hover { border-color: var(--gs-accent); }
+.gs-choice:focus-visible { outline: var(--gs-focus); outline-offset: 2px; }
+.gs-choice strong { font: var(--gs-medium) var(--gs-text-lg)/var(--gs-line-lg) var(--gs-font); color: var(--gs-text-strong); }
+.gs-choice span { font: var(--gs-text-sm)/var(--gs-line-sm) var(--gs-font); color: var(--gs-text-muted); }
+
+/* ---------- something on its way: a placeholder, a spinner, a busy screen ---------- */
+
+/* stands in for what is still loading; it breathes, by opacity, until it is replaced */
+.gs-skeleton {
+  display: block; border-radius: var(--gs-radius-sm); background: var(--gs-placeholder);
+  animation: gs-breathe 1.6s var(--gs-ease) infinite alternate;
+}
+.gs-skeleton--cover { width: var(--gs-cover-w); height: var(--gs-cover-h); flex-shrink: 0; border-radius: 3px 6px 6px 3px; }
+.gs-skeleton--line { width: 120px; height: var(--gs-line-sm); }
+@keyframes gs-breathe { from { opacity: 1; } to { opacity: 0.45; } }
+
+.gs-spinner {
+  display: inline-block; width: var(--gs-spinner); height: var(--gs-spinner); border-radius: 50%;
+  border: 2px solid var(--gs-edge); border-top-color: var(--gs-accent);
+  animation: gs-spin 0.8s linear infinite;
+}
+@keyframes gs-spin { to { transform: rotate(1turn); } }
+
+/* a see-through layer over a screen that is busy: it takes the clicks until the work is done */
+.gs-busy {
+  position: fixed; inset: 0; z-index: var(--gs-z-busy);
+  display: grid; place-content: center; justify-items: center; gap: var(--gs-space-3);
+  background: var(--gs-veil); color: var(--gs-text-strong); cursor: progress;
+  font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font);
+  animation: gs-appear var(--gs-base) var(--gs-ease);
+}
+@keyframes gs-appear { from { opacity: 0; } }
+
+/* ---------- the foot of a page with changes to save ---------- */
+
+.gs-savebar {
+  position: sticky; bottom: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gs-space-2) var(--gs-space-5);
+  min-height: 64px; padding: var(--gs-space-3) 0;
+}
+/* the band runs edge to edge; a clipped shadow, so it adds no sideways scroll */
+.gs-savebar::before, .gs-savebar::after { content: ""; position: absolute; left: 0; right: 0; clip-path: inset(0 -100vmax); }
+.gs-savebar::before { top: 0; height: 1px; z-index: 1; background: var(--gs-line); box-shadow: 0 0 0 100vmax var(--gs-line); }
+.gs-savebar::after { top: 1px; bottom: 0; z-index: -1; background: var(--gs-bg); box-shadow: 0 0 0 100vmax var(--gs-bg); }
+
+.gs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gs-space-2) var(--gs-space-3); }
+.gs-status { font: var(--gs-text-md)/var(--gs-line-md) var(--gs-font); color: var(--gs-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-btn, .gs-icon-btn, .gs-tab, .gs-chip, .gs-choice,
+  .gs-switch input[type="checkbox"], .gs-switch input[type="checkbox"]::before { transition: none; }
+  .gs-btn:active:not(:disabled) { transform: none; }
+  /* still, and the words say what is happening */
+  .gs-skeleton, .gs-spinner, .gs-busy { animation: none; }
+}
