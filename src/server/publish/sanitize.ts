@@ -4,7 +4,11 @@ import sanitizeHtml from 'sanitize-html';
 // self (placeholders, outline ghosts, Darlings anchors) are dropped whole.
 const PRIVATE = ['ghost', 'ph-mark', 'darling-anchor'];
 const FOOTNOTE = /<span class="fn" data-note="([^"]*)"[^>]*>[^<]*<\/span>/g;
-const EMPTY_PARAGRAPH = /<p(?: [^>]*)?>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/g;
+const EMPTY_PARAGRAPH = /<p(?: [^>]*)?>(?:\s|&nbsp;|&#160;|<br\s*\/?>|<\/?(?:i|em|b|strong|u|s|strike)>)*<\/p>/g;
+const BLANK_PARAGRAPH = '<p class="blank">&nbsp;</p>';
+const LEADING_BLANKS = /^(?:<p class="blank">&nbsp;<\/p>\s*)+/;
+const TRAILING_BLANKS = /(?:\s*<p class="blank">&nbsp;<\/p>)+$/;
+const BLANKS_BEFORE_FOOTNOTES = /(?:\s*<p class="blank">&nbsp;<\/p>)+(?=\s*<p class="footnote">)/;
 
 export function publicHtml(raw: string): string {
   const src = String(raw ?? '').replace(/\u200B/g, '');
@@ -30,10 +34,15 @@ export function publicHtml(raw: string): string {
   const clean = sanitizeHtml(open, {
     allowedTags: tags,
     allowedAttributes: { p: ['class', 'style'] },
-    allowedClasses: { p: ['scene-break', 'poetry', 'flush', 'litrpg', 'footnote'] },
+    allowedClasses: { p: ['scene-break', 'poetry', 'flush', 'litrpg', 'footnote', 'blank'] },
     allowedStyles: { p: { 'text-align': [/^(left|right|center|justify)$/] } },
   });
-  return clean.replace(EMPTY_PARAGRAPH, '').trim();
+  return clean
+    .replace(EMPTY_PARAGRAPH, BLANK_PARAGRAPH)
+    .replace(LEADING_BLANKS, '')
+    .replace(TRAILING_BLANKS, '')
+    .replace(BLANKS_BEFORE_FOOTNOTES, '')
+    .trim();
 }
 
 const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };

@@ -484,12 +484,15 @@ button {
 }
 
 .prose { font-size: 20px; line-height: 1.7; overflow-wrap: break-word; }
-.prose p { margin: 0 0 1.1em; }
+.prose p { margin: 0 0 1.1em; white-space: pre-wrap; }
 .prose h2 { margin: 2.2em 0 0.8em; font-size: 28px; line-height: 1.2; }
 .prose.chapter p { margin: 0; text-indent: 1.5em; }
-.prose.chapter p:first-child, .prose.chapter p.flush, .prose.chapter p.scene-break + p, .prose.chapter p[style*='text-align'] { text-indent: 0; }
+.prose.chapter p:first-child, .prose.chapter p.flush, .prose.chapter p.scene-break + p, .prose.chapter p.blank + p, .prose.chapter p[style*='text-align'] { text-indent: 0; }
 .prose p.scene-break { margin: 1.6em 0; text-align: center; text-indent: 0; letter-spacing: 0.4em; color: var(--soft); }
+.prose p.blank { margin: 0; text-indent: 0; user-select: none; }
 .prose p.poetry { margin: 0 0 0 2em; text-indent: 0; white-space: pre-wrap; }
+.prose p:not(.poetry):not(.blank) + p.poetry { margin-top: 0.9em; }
+.prose p.poetry + p:not(.poetry):not(.blank) { margin-top: 0.9em; }
 .prose p.litrpg { margin: 1.2em 0; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 4px; text-indent: 0; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 15px; line-height: 1.5; }
 .prose p.footnote { margin: 0 0 8px; text-indent: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
 .prose p.footnote:first-of-type { margin-top: 3em; padding-top: 16px; border-top: 1px solid var(--rule); }

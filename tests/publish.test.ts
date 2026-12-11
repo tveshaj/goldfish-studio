@@ -33,9 +33,17 @@ describe('what readers get of a chapter', () => {
     expect(publicHtml(html)).toBe('<p>The cyclone<sup>1</sup> came.</p><p class="footnote"><sup>1</sup> October 1999 &amp; after</p>');
   });
 
-  it('leaves out empty lines, and counts and excerpts the words', () => {
+  it('trims leading and trailing empty lines, keeps interior blank lines for stanza breaks, and counts and excerpts the words', () => {
     expect(publicHtml('<p><br></p><p>One two</p><p>&nbsp;</p>')).toBe('<p>One two</p>');
-    expect(wordsOf('<p>One two</p><p>three &amp; four</p>')).toBe(5);
+    expect(publicHtml('<p><br></p><p>&nbsp;</p>')).toBe('');
+    expect(publicHtml('<p class="poetry"><i>First stanza</i></p><p class="poetry"><i><br></i></p><p class="poetry"><i>Second stanza</i></p>'))
+      .toBe('<p class="poetry"><i>First stanza</i></p><p class="blank">&nbsp;</p><p class="poetry"><i>Second stanza</i></p>');
+    expect(publicHtml('<p>Line one</p><p><br></p><p><br></p><p>Line two</p>'))
+      .toBe('<p>Line one</p><p class="blank">&nbsp;</p><p class="blank">&nbsp;</p><p>Line two</p>');
+    expect(publicHtml('<p>  Indented verse</p>')).toBe('<p>  Indented verse</p>');
+    expect(publicHtml('<p>Text<span class="fn" data-note="Note" contenteditable="false">\u200B</span>.</p><p><br></p>'))
+      .toBe('<p>Text<sup>1</sup>.</p><p class="footnote"><sup>1</sup> Note</p>');
+    expect(wordsOf('<p>One two</p><p class="blank">&nbsp;</p><p>three &amp; four</p>')).toBe(5);
     expect(excerptOf('<p>' + 'word '.repeat(80) + '</p>', 30)).toBe('word word word word word word…');
     expect(slugify('Red Pill, Blue Pill — The Agony')).toBe('red-pill-blue-pill-the-agony');
   });
