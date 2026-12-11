@@ -4,7 +4,7 @@ import { siteInfo, siteUrl } from '@/server/site';
 
 export const dynamic = 'force-dynamic';
 
-// what search engines are invited to: not what the writer has hidden from them
+// what search engines are invited to: not what the writer has hidden from them, nor what is private
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if ((await siteInfo()).noindex) return [];
   const base = await siteUrl();
@@ -13,11 +13,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (items.some((i) => i.type === 'article')) pages.push({ url: `${base}/articles` });
   if (items.some((i) => i.type === 'book')) pages.push({ url: `${base}/books` });
   for (const item of items) {
-    pages.push({ url: base + pathOf(item), lastModified: item.lastAt });
+    if (!item.locked) pages.push({ url: base + pathOf(item), lastModified: item.lastAt });
     if (item.type !== 'book') continue;
     const book = await getPublic('book', item.slug);
     for (const c of book ? book.list : []) {
-      if (c.kind !== 'part') pages.push({ url: base + pathOf(item, c), lastModified: c.publishedAt });
+      if (c.kind !== 'part' && !c.locked) pages.push({ url: base + pathOf(item, c), lastModified: c.publishedAt });
     }
   }
   const filed = new Set(items.flatMap((i) => i.categories.map((c) => c.path)));

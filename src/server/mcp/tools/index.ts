@@ -209,7 +209,8 @@ const getPublication: Tool = {
           categories: panel.details.categories.map((c) => ({ id: c, name: names.get(c) ?? '' })), tags: panel.details.tags,
           has_cover: panel.hasCover, former_slugs: panel.formerSlugs,
         },
-        chapters: panel.entries.map((e) => ({ chapter_id: e.id, label: e.label, title: e.title, state: e.state, published_at: e.publishedAt, slug: e.slug })),
+        // (whether readers need a password; never the password itself)
+        chapters: panel.entries.map((e) => ({ chapter_id: e.id, label: e.label, title: e.title, state: e.state, published_at: e.publishedAt, slug: e.slug, private: e.password !== null })),
       },
       kind: 'read', summary: `Looked at “${titleOf(meta)}” on the site`, itemId: id,
     };

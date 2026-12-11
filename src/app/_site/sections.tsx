@@ -7,6 +7,7 @@ import { isoDate, longDate, readingTime, type SiteInfo } from '@/server/site';
 import { within, type Category } from '@/server/taxonomy';
 import { QuoteCarousel } from './carousel';
 import { JsonLd } from './parts';
+import { PrivateLabel } from './private';
 
 // The home page's sections. Each has one shape of markup; the theme gives it its look.
 // A section with nothing to show is left out.
@@ -94,8 +95,12 @@ function Articles({ s, ctx }: { s: Section; ctx: Ctx }) {
             <Link href={pathOf(p)}>
               <span className="article-meta">
                 <time dateTime={isoDate(p.firstAt)}>{longDate(p.firstAt)}</time>
-                <span>{readingTime(p.words)}</span>
-                <span>{p.words.toLocaleString('en-GB')} words</span>
+                {p.locked ? <PrivateLabel /> : (
+                  <>
+                    <span>{readingTime(p.words)}</span>
+                    <span>{p.words.toLocaleString('en-GB')} words</span>
+                  </>
+                )}
               </span>
               <span className="article-title">{p.title}</span>
               {p.excerpt ? <span className="article-excerpt">{p.excerpt}</span> : null}

@@ -11,7 +11,7 @@ Built by [tveshaj.com](https://tveshaj.com).
 ## What you can do
 
 - **Write and organise:** keep books and articles in a library, arrange books into chapters, and use the editor for writing.
-- **Publish on your terms:** keep drafts separate from published pages, preview your work, and publish articles or books chapter by chapter.
+- **Publish on your terms:** keep drafts separate from published pages, preview your work, and publish articles or books chapter by chapter. Make any chapter or article private, so only readers you give its password can read it.
 - **Make the site yours:** build a home page, choose and preview a theme, and manage site settings.
 - **Read and share:** a compact reading header keeps navigation and sharing close; draft previews share only an existing published page.
 - **Help readers discover your work:** organise publications with categories and tags, and manage search and sharing details, feeds and redirects.

@@ -42,7 +42,7 @@ copy(path.join(root, 'LICENSE'), path.join(out, 'GOLDFISH-LICENSE.txt'));
 copy(path.join(mods, 'jszip', 'dist', 'jszip.min.js'), path.join(out, 'jszip.min.js'));
 
 // Only the Lucide icons used by the studio are shipped under /studio/icons/.
-for (const name of ['arrow-down', 'arrow-left', 'arrow-right', 'arrow-up', 'check', 'chevron-right', 'download', 'external-link', 'grip-vertical', 'info', 'minus', 'pencil', 'pin', 'plus', 'share', 'square-arrow-up-right-exit', 'trash-2', 'x']) {
+for (const name of ['arrow-down', 'arrow-left', 'arrow-right', 'arrow-up', 'check', 'chevron-right', 'download', 'external-link', 'grip-vertical', 'info', 'lock', 'minus', 'pencil', 'pin', 'plus', 'share', 'square-arrow-up-right-exit', 'trash-2', 'x']) {
   copy(path.join(lucide, 'icons', `${name}.svg`), path.join(out, 'icons', `${name}.svg`));
 }
 copy(path.join(lucide, 'LICENSE'), path.join(out, 'icons', 'LICENSE.txt'));
@@ -50,7 +50,7 @@ copy(path.join(lucide, 'LICENSE'), path.join(out, 'icons', 'LICENSE.txt'));
 // Icons used by the public site live outside /studio/ so logged-out readers can load them.
 const siteIcons = path.join(root, 'public', 'site-icons');
 fs.rmSync(siteIcons, { recursive: true, force: true });
-for (const name of ['arrow-left', 'facebook', 'github', 'globe', 'instagram', 'link', 'linkedin', 'mail', 'phone', 'share', 'youtube']) {
+for (const name of ['arrow-left', 'facebook', 'github', 'globe', 'instagram', 'link', 'linkedin', 'lock', 'lock-open', 'mail', 'phone', 'share', 'youtube']) {
   copy(path.join(lucide, 'icons', `${name}.svg`), path.join(siteIcons, `${name}.svg`));
 }
 copy(path.join(lucide, 'LICENSE'), path.join(siteIcons, 'LICENSE.txt'));

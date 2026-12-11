@@ -215,6 +215,15 @@
   const DETAILS = '#details';
   const NARRATION = '#narration';
   const STATES = { new: 'Not published', published: 'Published', changed: 'Changed', removed: 'Removed from draft' };
+  // a row's trailing end: the lock where readers need a password, then the state
+  const rowEnd = (row, status, cls, locked) => {
+    const end = row.appendChild(el('span', 'sp-row-end'));
+    if (locked) {
+      end.appendChild(el('span', 'gs-i gs-i-lock sp-lock')).setAttribute('aria-hidden', 'true');
+      end.appendChild(el('span', 'visually-hidden', 'Private,'));
+    }
+    end.appendChild(el('span', 'sp-state ' + cls, status));
+  };
   let overlay = null;
   let state = null;
   let cameFromShelf = false;
@@ -226,7 +235,9 @@
   const nameOf = (e, article) => [e.label, e.title].filter(Boolean).join(' · ') || (article ? 'The article' : 'The story');
   const formOf = (data) => ({
     ...data.details, categories: [...data.details.categories], tags: [...data.details.tags],
-    cover: data.published || data.hasCover ? data.hasCover : data.type === 'book'
+    cover: data.published || data.hasCover ? data.hasCover : data.type === 'book',
+    // who can read each chapter: waits to be published, as the details do
+    passwords: Object.fromEntries(data.entries.filter((e) => e.kind !== 'part').map((e) => [e.id, e.password || null]))
   });
   // details typed here and not yet saved (what Discard throws away)
   const edited = () => !!state && !!state.form && JSON.stringify(state.form) !== JSON.stringify(formOf(state.data));
@@ -314,7 +325,9 @@
   function standing(it) {
     const pending = waiting(it) ? ' · changes not published' : '';
     if (!it.published) return 'Not published';
-    return (it.type === 'article' ? 'Public' : `${it.published} of ${plural(it.total, 'chapter', 'chapters')} public`) + pending;
+    if (it.type === 'article') return (it.private ? 'Private' : 'Public') + pending;
+    const locked = it.private ? ` · ${it.private} private` : '';
+    return `${it.published} of ${plural(it.total, 'chapter', 'chapters')} public` + locked + pending;
   }
 
   // the server compares what it holds: every word typed has to be there first
@@ -387,17 +400,17 @@
     const article = data.type === 'article';
     side.textContent = '';
     // Details, the article itself, and Narration: places to go, with no box to tick
-    const place = (view, name, [status, cls] = ['', '']) => {
+    const place = (view, name, [status, cls] = ['', ''], locked = false) => {
       const row = side.appendChild(el('div', 'sp-row sp-place' + (state.view === view ? ' current' : '')));
       const go = row.appendChild(button('sp-row-name', name, () => show(view)));
       if (state.view === view) go.setAttribute('aria-current', 'page');
-      if (status) row.appendChild(el('span', 'sp-state ' + cls, status));
+      if (status) rowEnd(row, status, cls, locked);
       return row;
     };
     place(DETAILS, 'Details', data.published && detailsChanged() ? [STATES.changed, 'st-changed'] : undefined);
     if (article && data.entries[0]) {
       const e = data.entries[0];
-      place(e.id, 'Article', [STATES[e.state], 'st-' + e.state]).dataset.chapter = e.id;
+      place(e.id, 'Article', [STATES[e.state], 'st-' + e.state], !!wanted(e)).dataset.chapter = e.id;
     }
     if (state.narrationOn || data.entries.some((e) => (e.narration || []).length)) place(NARRATION, 'Narration', narrationStatus());
     if (article) return;
@@ -432,7 +445,7 @@
       }
       const go = row.appendChild(button('sp-row-name', name, () => show(e.id)));
       if (state.view === e.id) go.setAttribute('aria-current', 'page');
-      row.appendChild(el('span', 'sp-state st-' + e.state, STATES[e.state]));
+      rowEnd(row, STATES[e.state], 'st-' + e.state, e.kind !== 'part' && !!wanted(e));
     }
   }
 
@@ -994,6 +1007,8 @@
         send([], [e.id], narration.map((recording) => recording.id));
       }));
     }
+    // who can read it: everyone, or those given its password (a part is only a heading)
+    if (e.kind !== 'part') privacyView(main, e);
     // its narration lives in Narration: one line here leads there
     const narrated = state.narrationOn || (e.narration || []).length;
     if (e.state !== 'new' && e.kind !== 'part' && narrated) {
@@ -1036,7 +1051,8 @@
     const d = data.details;
     return data.detailsChanged.length > 0 || form.blurb.trim() !== d.blurb || form.slug.trim() !== d.slug || form.cover !== data.hasCover
       || form.description.trim() !== d.description || form.shareImage !== d.shareImage || form.shareAlt.trim() !== d.shareAlt
-      || form.noindex !== d.noindex || form.blockAi !== d.blockAi || !sameList(form.categories, d.categories) || !sameList(form.tags, d.tags);
+      || form.noindex !== d.noindex || form.blockAi !== d.blockAi || !sameList(form.categories, d.categories) || !sameList(form.tags, d.tags)
+      || Object.keys(pendingPasswords()).length > 0;
   };
 
   function renderFoot() {
@@ -1065,7 +1081,9 @@
       view.rel = 'noopener';
       view.appendChild(el('span', 'gs-out gs-out--icon')).setAttribute('aria-hidden', 'true');
     }
-    const label = !n ? (data.published ? 'Publish details' : 'Save details') : changesOnly ? 'Publish changes' : article ? 'Publish' : `Publish ${plural(n, 'chapter', 'chapters')}`;
+    const locked = chosen.filter((e) => wanted(e));
+    const privately = !article && locked.length ? ` (${locked.length} private)` : '';
+    const label = !n ? (data.published ? 'Publish details' : 'Save details') : changesOnly ? 'Publish changes' + privately : article ? 'Publish' : `Publish ${plural(n, 'chapter', 'chapters')}${privately}`;
     if (edited()) {
       const discard = foot.appendChild(button('gs-btn gs-btn--secondary sp-discard', 'Discard', () => {
         state.form = formOf(data);
@@ -1081,7 +1099,7 @@
       ? `\n\nIts address changes from /${kind}/${data.details.slug} to /${kind}/${asAddress(state.form.slug)}. The old address will send readers on.` : '');
     const detailsOnly = async () => {
       if (pending && !(await window.GoldfishDialog.confirm({
-        message: `Publish the changed details?\n\nReaders will see them on the site as soon as you do.${moved()}`, action: 'Publish'
+        message: `Publish the changed details?\n\nReaders will see them on the site as soon as you do.${moved()}${privacyNews()}`, action: 'Publish'
       }))) return;
       send([], [], []);
     };
@@ -1098,7 +1116,9 @@
       const audioWarning = narration.length ? '\n\nRecordings for changed text will be deleted and hidden from readers. Existing backup copies will remain.' +
         (aiReplacement ? ' If AI narration is enabled, a replacement will be generated privately for review.' : '') : '';
       const what = article ? `“${data.details.title}”` : names.join(', ');
-      const ask = `Publish ${what}?\n\nReaders will be able to see ${n > 1 ? 'them' : 'it'} on the site as soon as you do.${pending ? ' The changed details are published too.' : ''}${moved()}${audioWarning}`;
+      const needs = !locked.length ? '' : locked.length === n ? ` Readers will need ${n > 1 ? 'their passwords' : 'its password'}.`
+        : ` Readers will need a password for ${locked.map((e) => nameOf(e, article)).join(', ')}.`;
+      const ask = `Publish ${what}?\n\nReaders will be able to see ${n > 1 ? 'them' : 'it'} on the site as soon as you do.${needs}${pending ? ' The changed details are published too.' : ''}${moved()}${privacyNews()}${audioWarning}`;
       if (!(await window.GoldfishDialog.confirm({ message: ask, action: 'Publish' }))) return;
       send(ids, [], narration.map((recording) => recording.id));
     }));
@@ -1115,7 +1135,9 @@
       // taking something off the site leaves the details there as they are
       let details;
       let cover;
+      let passwords;
       if (!unpublish.length) {
+        passwords = pendingPasswords();
         details = {
           blurb: form.blurb, slug: form.slug, description: form.description, shareImage: form.shareImage,
           shareAlt: form.shareAlt, noindex: form.noindex, blockAi: form.blockAi, categories: form.categories, tags: form.tags
@@ -1123,7 +1145,7 @@
         if (!form.cover) cover = data.hasCover ? null : undefined;
         else if (!data.hasCover || data.detailsChanged.includes('cover')) cover = await base64(await (await coverPicture()).blob());
       }
-      const next = await api('/' + encodeURIComponent(data.bookId), { details, publish, unpublish, cover, acknowledgeNarration });
+      const next = await api('/' + encodeURIComponent(data.bookId), { details, publish, unpublish, cover, acknowledgeNarration, passwords });
       busy = false;
       // what went public is kept as a snapshot too: it is in the book's own history from here on
       if (publish.length && book() && book().id === data.bookId) E.editor.keep().catch(() => {});
@@ -1139,6 +1161,133 @@
       state.message = String((err && err.message) || err);
       renderFoot();
     }
+  }
+
+  /* ============================ PRIVATE ============================ */
+
+  // A password the writer shares with the readers they choose. Like the details, a change here
+  // waits in the panel (form.passwords) until it is published: Publish details, or Publish with the text.
+  const WORDS = ['amber', 'anchor', 'apple', 'birch', 'bramble', 'canyon', 'cedar', 'clover', 'comet', 'copper', 'coral', 'dune',
+    'ember', 'fern', 'fjord', 'harbour', 'hazel', 'heron', 'island', 'juniper', 'lantern', 'linen', 'maple', 'meadow', 'moss',
+    'nutmeg', 'orchard', 'otter', 'paper', 'pebble', 'quill', 'raven', 'river', 'saffron', 'sparrow', 'swallow', 'thistle',
+    'tide', 'velvet', 'willow', 'winter', 'wren'];
+  const pick = () => WORDS[crypto.getRandomValues(new Uint32Array(1))[0] % WORDS.length];
+  function newPassword() {
+    const first = pick();
+    let second = pick();
+    while (second === first) second = pick();
+    return `${first}-${second}`;
+  }
+  // on the site, it is where it was published; until then it has no address
+  const onSite = (e) => e.state !== 'new';
+  const readerLink = (e) => {
+    const { data } = state;
+    if (!data.path || !onSite(e)) return null;
+    return location.origin + data.path + (data.type === 'article' ? '' : '/' + e.slug);
+  };
+  // what goes out with the next publish (what the site has, unless changed here)
+  const wanted = (e) => {
+    const p = state.form.passwords[e.id];
+    return p === undefined ? e.password || null : p === null ? null : p.trim();
+  };
+  // the visibility changes waiting to go out, by chapter id
+  function pendingPasswords() {
+    const out = {};
+    for (const e of state.data.entries) {
+      if (e.kind !== 'part' && wanted(e) !== (e.password || null)) out[e.id] = wanted(e);
+    }
+    return out;
+  }
+  // the same, in words, for the question asked before they go out
+  function privacyNews() {
+    const article = state.data.type === 'article';
+    const lines = [];
+    for (const [id, password] of Object.entries(pendingPasswords())) {
+      const e = state.data.entries.find((x) => x.id === id);
+      const name = article ? 'The article' : nameOf(e, false);
+      if (password === null) lines.push(`${name} becomes public.`);
+      else if (!e.password) lines.push(`${name} becomes private.`);
+      else if (onSite(e)) lines.push(`${name} gets a new password: readers who unlocked it will need the new one.`);
+    }
+    return lines.length ? ' ' + lines.join(' ') : '';
+  }
+  function setVisibility(e, password, focus) {
+    state.form.passwords[e.id] = password;
+    renderSide();
+    renderMain();
+    renderFoot();
+    const back = state.main.querySelector(focus);
+    if (back) back.focus();
+  }
+  const WAITING = 'Not published yet. Readers see this once you publish.';
+
+  function privacyView(main, e) {
+    const article = state.data.type === 'article';
+    const shown = wanted(e);
+    const waiting = shown !== (e.password || null);
+    if (shown === null) {
+      const line = main.appendChild(el('p', 'sp-visibility-line'));
+      line.append('Visibility: ');
+      line.appendChild(el('span', 'sp-visibility-status', 'Public'));
+      line.appendChild(button('gs-btn gs-btn--secondary gs-btn--sm sp-make-private', 'Make private', () => setVisibility(e, newPassword(), '.sp-privacy-input')));
+      if (waiting) line.appendChild(el('span', 'sp-hint sp-privacy-pending', WAITING));
+      return;
+    }
+    const box = main.appendChild(el('section', 'gs-card sp-privacy'));
+    box.setAttribute('aria-labelledby', 'sp-privacy-title');
+    const head = box.appendChild(el('div', 'sp-privacy-head'));
+    head.appendChild(el('span', 'gs-i gs-i-lock')).setAttribute('aria-hidden', 'true');
+    head.appendChild(el('h4', '', 'Password protected')).id = 'sp-privacy-title';
+    head.appendChild(button('gs-btn gs-btn--tertiary gs-btn--sm sp-make-public', 'Make public', () => setVisibility(e, null, '.sp-make-private')));
+    box.appendChild(el('p', 'sp-hint', 'Readers see the title, then a box for the password. It stays unlocked until they close their browser.'));
+
+    const row = box.appendChild(el('div', 'sp-privacy-row'));
+    const input = row.appendChild(el('input', 'gs-input sp-privacy-input'));
+    input.type = 'text';
+    input.value = state.form.passwords[e.id] ?? shown;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.maxLength = 200;
+    input.setAttribute('aria-label', 'Password');
+    input.setAttribute('aria-describedby', 'sp-privacy-status');
+    const status = el('span', 'sp-hint sp-privacy-status');
+    status.id = 'sp-privacy-status';
+    status.setAttribute('role', 'status');
+    const error = el('span', 'gs-error sp-privacy-error');
+    const pendingNote = el('p', 'sp-hint sp-privacy-pending', WAITING);
+    // typed changes wait like any detail; too short a password is said at once
+    const check = () => {
+      const short = input.value.trim().length < 4;
+      error.textContent = short ? 'A password has at least 4 characters.' : '';
+      input.setAttribute('aria-invalid', String(short));
+      pendingNote.hidden = wanted(e) === (e.password || null);
+      if (share) share.hidden = !pendingNote.hidden;
+    };
+    input.addEventListener('input', () => {
+      state.form.passwords[e.id] = input.value;
+      renderSide();
+      renderFoot();
+      check();
+    });
+    const copy = (text, said) => {
+      navigator.clipboard.writeText(text).then(() => { status.textContent = said; }, () => { status.textContent = 'Copying is not allowed here. Select the password and copy it.'; });
+    };
+    row.appendChild(button('gs-btn gs-btn--secondary gs-btn--sm', 'Copy', () => copy(input.value.trim(), 'Password copied.')));
+    row.appendChild(button('gs-btn gs-btn--tertiary gs-btn--sm', 'New', () => setVisibility(e, newPassword(), '.sp-privacy-input')));
+    box.appendChild(error);
+
+    const foot = box.appendChild(el('div', 'sp-privacy-foot'));
+    foot.appendChild(pendingNote);
+    // (the link goes with the password readers have now: not one still waiting to be published)
+    const link = readerLink(e);
+    let share = null;
+    if (link && e.password) {
+      const title = article ? state.data.details.title : (e.title || nameOf(e, false));
+      share = foot.appendChild(button('gs-btn gs-btn--secondary gs-btn--sm sp-share', 'Copy link and password', () =>
+        copy(`Read “${title}” at ${link}. The password is ${e.password}.`, 'Link and password copied.')));
+    }
+    foot.appendChild(status);
+    check();
   }
 
   /* ============================ THE DOTS ============================ */

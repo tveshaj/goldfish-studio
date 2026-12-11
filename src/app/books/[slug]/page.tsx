@@ -39,7 +39,7 @@ export default async function BookPage({ params }: Props) {
       <main>
         <BookArticle
           book={book} blurb={book.blurb} lastAt={book.lastAt} terms={<Terms item={book} />}
-          list={book.list.map((c) => ({ key: c.slug, kind: c.kind, label: c.label, title: c.title, words: c.words, href: pathOf(book, c) }))}
+          list={book.list.map((c) => ({ key: c.slug, kind: c.kind, label: c.label, title: c.title, words: c.words, href: pathOf(book, c), locked: c.locked }))}
         />
       </main>
       <SiteFooter />

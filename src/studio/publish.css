@@ -76,6 +76,27 @@
 .sp-state.st-published { color: var(--gs-success-text); }
 .sp-state.st-changed { color: var(--gs-accent-text); }
 .sp-state.st-removed { color: var(--gs-danger-text); }
+/* the lock before the state, where readers need a password */
+.sp-row-end { display: inline-flex; align-items: center; gap: var(--gs-space-2); }
+.sp-lock { display: inline-flex; color: var(--gs-text-muted); }
+
+/* who can read it: everyone, or those given its password (publish.js: privacyView) */
+.sp-visibility-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gs-space-2); margin-bottom: var(--gs-space-5); color: var(--gs-text-muted); }
+.sp-visibility-status { color: var(--gs-text-strong); }
+.sp-visibility-line .sp-make-private { margin-left: var(--gs-space-2); }
+.sp-privacy { margin-bottom: var(--gs-space-5); padding: var(--gs-space-4) var(--gs-space-5); }
+.sp-privacy-head { display: flex; align-items: center; gap: var(--gs-space-2); }
+.sp-privacy-head h4 { margin: 0; font: var(--gs-medium) var(--gs-text-md)/var(--gs-line-md) var(--gs-font); color: var(--gs-text-strong); }
+.sp-privacy-head .sp-make-public { margin-left: auto; }
+.sp-privacy > .sp-hint { margin: var(--gs-space-1) 0 var(--gs-space-4); }
+.sp-privacy-row { display: flex; align-items: center; gap: var(--gs-space-2); }
+.sp-privacy-row .sp-privacy-input { flex: 1; min-width: 0; }
+.sp-privacy-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gs-space-2) var(--gs-space-4); margin-top: var(--gs-space-3); }
+.sp-privacy-foot .sp-privacy-status:empty { display: none; }
+/* a change waiting for Publish, in the accent the details' "Changed" uses */
+.sp-hint.sp-privacy-pending { margin: 0; color: var(--gs-accent-text); }
+.sp-privacy-pending[hidden], .sp-share[hidden] { display: none; }
+.sp-privacy-error:empty { display: none; }
 
 /* the right column: the piece chosen */
 .sp-main { overflow-y: auto; padding: var(--gs-space-6) var(--gs-space-7) 64px; }

@@ -4,6 +4,7 @@ import { pgBackend } from '@/server/library/files';
 import { createLibrary } from '@/server/library/store';
 import { excerptOf, publicHtml, slugify, wordsOf } from '@/server/publish/sanitize';
 import { createPublisher, PublishError } from '@/server/publish/store';
+import { cleanPrivatePassword, createPrivacy, NO_ACCESS, openKeys, opens, PrivacyError, sealKeys } from '@/server/publish/private';
 import { entriesOf, isArticle } from '@/server/publish/structure';
 import { createRedirects, RedirectError } from '@/server/redirects';
 import { createTaxonomy, inOrder, TaxonomyError, termSlug, within } from '@/server/taxonomy';
@@ -63,6 +64,116 @@ describe('a book\'s entries, named as NEO names them', () => {
 });
 
 const sql = process.env.TEST_DATABASE_URL ? postgres(process.env.TEST_DATABASE_URL, { max: 4, onnotice: () => {} }) : null;
+
+describe('a private chapter’s password, and the cookie that remembers it', () => {
+  const secret = 'a-test-secret-a-test-secret-a-test-secret';
+
+  it('opens only the keys it was sealed with, and nothing once tampered with or sealed elsewhere', () => {
+    const sealed = sealKeys(['k1', 'k2', 'k1'], secret);
+    expect(openKeys(sealed, secret)).toEqual(['k1', 'k2']);
+    const [payload, mac] = sealed.split('.');
+    const forged = Buffer.from(JSON.stringify(['k1', 'k2', 'k3'])).toString('base64url');
+    expect(openKeys(`${forged}.${mac}`, secret)).toEqual([]);
+    expect(openKeys(`${payload}.${mac}x`, secret)).toEqual([]);
+    expect(openKeys(sealed, secret.replace('a', 'b'))).toEqual([]);
+    expect(openKeys('', secret)).toEqual([]);
+  });
+
+  it('keeps the newest unlocks when there are too many to carry', () => {
+    const keys = Array.from({ length: 80 }, (_, i) => `k${i}`);
+    expect(openKeys(sealKeys(keys, secret), secret)).toEqual(keys.slice(0, 64));
+  });
+
+  it('opens a locked page for the writer and for a reader holding its key, and a public one for anyone', () => {
+    expect(opens(NO_ACCESS, null)).toBe(true);
+    expect(opens(NO_ACCESS, 'k1')).toBe(false);
+    expect(opens({ writer: false, keys: ['k2'] }, 'k1')).toBe(false);
+    expect(opens({ writer: false, keys: ['k1'] }, 'k1')).toBe(true);
+    expect(opens({ writer: true, keys: [] }, 'k1')).toBe(true);
+  });
+
+  it('takes a password of one line, trimmed, between 4 and 200 characters', () => {
+    expect(cleanPrivatePassword('  tide-amber ')).toBe('tide-amber');
+    for (const bad of ['abc', '    ', 'x'.repeat(201), 'two\nlines', 42]) expect(() => cleanPrivatePassword(bad)).toThrow(PrivacyError);
+  });
+});
+
+describe.skipIf(!sql)('private chapters (postgres)', () => {
+  const db = sql as postgres.Sql;
+  const lib = createLibrary(pgBackend(db));
+  const pub = createPublisher(db, lib);
+  const privacy = createPrivacy(db);
+  const keyOf = async (bookId: string, chapterId: string) =>
+    (await db`select key from private_passwords where book_id = ${bookId} and chapter_id = ${chapterId}`)[0]?.key as string | undefined;
+  let bookId: string;
+  // visibility goes out with a publish, as the details do
+  const setPassword = (chapterId: string, password: string | null) => pub.publish(bookId, { publish: [], unpublish: [], passwords: { [chapterId]: password } });
+
+  beforeEach(async () => {
+    await db`truncate library_files, publications, private_passwords, unlock_attempts, login_attempts cascade`;
+    const meta = await lib.createBook({ title: 'The Tide Keeper', author: 'Mira Sen' });
+    for (const [id, html] of Object.entries({ one: '<p>Arrival.</p>', two: '<p>The river.</p>', three: '<p>Night.</p>' })) await lib.writeChapter(meta.id, id, html);
+    await lib.writeBookMeta(meta.id, { ...meta, chapterOrder: ['one', 'two', 'three'] });
+    bookId = meta.id as string;
+  });
+
+  it('goes out with a publish, can come before the text does, and is kept through publishing again and unpublishing', async () => {
+    await setPassword('two', ' morning-tide ');
+    expect((await pub.panel(bookId)).entries.map((e) => [e.id, e.password])).toEqual([['one', null], ['two', 'morning-tide'], ['three', null]]);
+    const key = await keyOf(bookId, 'two');
+    await pub.publish(bookId, { publish: ['one', 'two'], unpublish: [] });
+    await lib.writeChapter(bookId, 'two', '<p>The river, revised.</p>');
+    await pub.publish(bookId, { publish: ['two'], unpublish: [] });
+    await pub.publish(bookId, { publish: [], unpublish: ['two'] });
+    expect(await keyOf(bookId, 'two')).toBe(key);
+    expect((await pub.overview())[0]).toMatchObject({ published: 1, private: 0 });
+    await pub.publish(bookId, { publish: ['two'], unpublish: [] });
+    expect((await pub.overview())[0]).toMatchObject({ published: 2, private: 1 });
+  });
+
+  it('ends every unlock when the password changes, and not when the same one is saved again', async () => {
+    await setPassword('two', 'morning-tide');
+    const key = await keyOf(bookId, 'two');
+    await setPassword('two', 'morning-tide');
+    expect(await keyOf(bookId, 'two')).toBe(key);
+    await setPassword('two', 'amber-wren');
+    expect(await keyOf(bookId, 'two')).not.toBe(key);
+    await setPassword('two', null);
+    expect(await keyOf(bookId, 'two')).toBeUndefined();
+  });
+
+  it('opens a lock and its siblings that share the password, and nothing for a wrong one', async () => {
+    await setPassword('one', 'morning-tide');
+    await setPassword('two', 'morning-tide');
+    await setPassword('three', 'amber-wren');
+    expect(await privacy.unlock(bookId, 'two', 'Morning-tide')).toBeNull();
+    expect(await privacy.unlock(bookId, 'three', 'morning-tide')).toBeNull();
+    expect((await privacy.unlock(bookId, 'two', ' morning-tide '))?.sort()).toEqual([await keyOf(bookId, 'one'), await keyOf(bookId, 'two')].sort());
+    expect(await privacy.unlock(bookId, 'three', 'amber-wren')).toEqual([await keyOf(bookId, 'three')]);
+  });
+
+  it('refuses a part, a chapter that is not in the book and a password too short, and is forgotten with the book', async () => {
+    await lib.writeBookMeta(bookId, { ...(await lib.readBookMeta(bookId)), chapterKinds: { one: 'part' } });
+    await expect(setPassword('one', 'morning-tide')).rejects.toThrow(PublishError);
+    await expect(setPassword('gone', 'morning-tide')).rejects.toThrow(PublishError);
+    await expect(setPassword('two', 'abc')).rejects.toThrow(PrivacyError);
+    // a bad password stops the whole publish: the chapter does not go out either
+    await expect(pub.publish(bookId, { publish: ['three'], unpublish: [], passwords: { three: 'abc' } })).rejects.toThrow(PrivacyError);
+    expect((await pub.panel(bookId)).entries.find((e) => e.id === 'three')?.state).toBe('new');
+    await setPassword('two', 'morning-tide');
+    await pub.remove(bookId);
+    expect(await keyOf(bookId, 'two')).toBeUndefined();
+  });
+
+  it('holds back a reader after too many wrong passwords, apart from the writer’s sign-in', async () => {
+    for (let i = 0; i < 9; i++) await privacy.recordFailure('203.0.113.7');
+    expect(await privacy.tooManyTries('203.0.113.7')).toBe(false);
+    await privacy.recordFailure('203.0.113.7');
+    expect(await privacy.tooManyTries('203.0.113.7')).toBe(true);
+    expect(await privacy.tooManyTries('198.51.100.2')).toBe(false);
+    expect((await db`select count(*)::int as n from login_attempts`)[0].n).toBe(0);
+  });
+});
 
 describe.skipIf(!sql)('publishing (postgres)', () => {
   const db = sql as postgres.Sql;

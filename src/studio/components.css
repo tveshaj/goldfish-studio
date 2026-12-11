@@ -58,6 +58,7 @@
 .gs-i-trash { --gs-i: url("/studio/icons/trash-2.svg"); }
 .gs-i-check { --gs-i: url("/studio/icons/check.svg"); }
 .gs-i-chevron { --gs-i: url("/studio/icons/chevron-right.svg"); }
+.gs-i-lock { --gs-i: url("/studio/icons/lock.svg"); }
 
 /* Studio icons use Lucide. */
 #goldfish-view .gs-i-up { --gs-i: url("/studio/icons/arrow-up.svg"); }

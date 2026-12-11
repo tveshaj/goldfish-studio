@@ -6,6 +6,7 @@ import { cleanSeo } from '@/server/seo';
 import { createTaxonomy, type Category, type Tag } from '@/server/taxonomy';
 import { escapeHtml, publicHtml, slugify, textOf, wordsOf } from './sanitize';
 import { queueReplacement } from '@/server/narration/jobs';
+import { cleanPrivatePassword, createPrivacy } from './private';
 import { coverKey, entriesOf, heading, isArticle, type Entry } from './structure';
 
 // Publishing: a chapter's words, cleaned and frozen, become what readers see.
@@ -31,6 +32,8 @@ export interface PanelEntry extends Entry {
   publishedGeneration: string | null;
   narration: { id: string; state: 'pending' | 'published'; source: 'uploaded' | 'ai' }[];
   slug: string | null;
+  /** the password readers open it with, or null where it is public (src/server/publish/private.ts) */
+  password: string | null;
 }
 
 export interface Details {
@@ -74,6 +77,9 @@ export interface PublishInput {
   acknowledgeNarration?: string[];
   /** bytes: a new cover; null: no cover; undefined: as it is */
   cover?: Uint8Array | null;
+  /** who can read each one, by chapter id ('' is an article's): a password, or null for everyone.
+      Left out, a chapter's visibility stays as it is. */
+  passwords?: Record<string, string | null>;
 }
 
 export interface OverviewItem {
@@ -82,6 +88,8 @@ export interface OverviewItem {
   type: ItemType;
   published: number;
   total: number;
+  /** published entries readers open with a password */
+  private: number;
   /** published entries whose draft has moved on, or has dropped them */
   changed: string[];
   /** the title page or the cover has moved on from what the site shows */
@@ -111,6 +119,7 @@ const titlePage = (meta: Record<string, unknown>) => ({
 
 export function createPublisher(sql: postgres.Sql, lib: Library) {
   const taxonomy = createTaxonomy(sql);
+  const privacy = createPrivacy(sql);
   async function draft(bookId: string) {
     const meta = await lib.readBookMeta(bookId);
     if (!meta) throw new PublishError('That book could not be found');
@@ -155,6 +164,7 @@ export function createPublisher(sql: postgres.Sql, lib: Library) {
       id: r.id as string, state: r.state as 'pending' | 'published', source: r.source as 'uploaded' | 'ai',
     }));
     const live = new Map(rows.map((r) => [r.chapter_id as string, r]));
+    const passwords = await privacy.passwords(bookId);
     const entries: PanelEntry[] = d.entries.map((e) => {
       const p = live.get(e.id);
       const draftHtml = d.html.get(e.id) ?? '';
@@ -172,6 +182,7 @@ export function createPublisher(sql: postgres.Sql, lib: Library) {
         publishedHtml: p ? p.html : null, publishedTitle: p ? p.title : null,
         publishedAt: p ? (p.published_at as Date).toISOString() : null,
         publishedGeneration: p ? p.generation as string : null, narration: audioFor(e.id), slug: p ? p.slug : null,
+        password: e.kind === 'part' ? null : passwords[e.id] ?? null,
       };
     });
     for (const r of rows) {
@@ -180,6 +191,7 @@ export function createPublisher(sql: postgres.Sql, lib: Library) {
         id: r.chapter_id, kind: r.kind, label: r.label, title: r.title, state: 'removed', draftHtml: null, restore: null,
         publishedHtml: r.html, publishedTitle: r.title, publishedAt: (r.published_at as Date).toISOString(),
         publishedGeneration: r.generation as string, narration: audioFor(r.chapter_id as string), slug: r.slug,
+        password: r.kind === 'part' ? null : passwords[r.chapter_id as string] ?? null,
       });
     }
     const published = rows.length > 0;
@@ -217,6 +229,15 @@ export function createPublisher(sql: postgres.Sql, lib: Library) {
     if (cover && !coverType) throw new PublishError('A cover is a PNG, JPEG or WebP picture');
     if (cover && cover.length > MAX_COVER) throw new PublishError('A cover can be 5 MB at most');
     const { title, subtitle, author } = titlePage(d.meta);
+    // visibility goes out with the rest: checked first, so a bad password changes nothing
+    const publishedKinds = new Map((await sql`select chapter_id, kind from published_chapters where book_id = ${bookId}`)
+      .map((r) => [r.chapter_id as string, r.kind as string]));
+    const visibility = Object.entries(input.passwords ?? {}).map(([id, password]) => {
+      const kind = byId.get(id)?.kind ?? publishedKinds.get(id);
+      if (!kind) throw new PublishError('That chapter is no longer in the book');
+      if (kind === 'part') throw new PublishError('A part is a heading: its chapters can be made private');
+      return { id, password: password === null ? null : cleanPrivatePassword(password) };
+    });
 
     await sql.begin(async (tx) => {
       await lockRecordings(tx);
@@ -327,14 +348,17 @@ export function createPublisher(sql: postgres.Sql, lib: Library) {
       for (const [i, e] of d.entries.entries()) {
         await tx`update published_chapters set position = ${i}, kind = ${e.kind}, label = ${e.label} where book_id = ${bookId} and chapter_id = ${e.id}`;
       }
+      for (const v of visibility) await privacy.set(bookId, v.id, v.password, tx);
     });
     return panel(bookId);
   }
 
   async function overview(): Promise<OverviewItem[]> {
     const pubs = await sql`
-      select p.book_id, p.slug, count(c.chapter_id)::int as n
-      from publications p left join published_chapters c on c.book_id = p.book_id group by p.book_id`;
+      select p.book_id, p.slug, count(c.chapter_id)::int as n, count(x.key) filter (where c.kind <> 'part')::int as locked
+      from publications p left join published_chapters c on c.book_id = p.book_id
+      left join private_passwords x on x.book_id = c.book_id and x.chapter_id = c.chapter_id
+      group by p.book_id`;
     const byId = new Map(pubs.map((r) => [r.book_id as string, r]));
     const out: OverviewItem[] = [];
     const listed = (await lib.listBooks()).filter((b) => !b.kind);
@@ -353,7 +377,7 @@ export function createPublisher(sql: postgres.Sql, lib: Library) {
         for (const e of now.entries) if (e.slug && e.kind !== 'part' && e.state !== 'removed') pages[e.id] = `${path}/${e.slug}`;
       }
       out.push({
-        bookId: b.id, title: titlePage(meta).title, type, published,
+        bookId: b.id, title: titlePage(meta).title, type, published, private: pub?.locked ?? 0,
         total: type === 'article' ? 1 : entriesOf(meta).length, changed, detailsChanged: !!now && now.detailsChanged.length > 0,
         path, pages,
       });
@@ -375,6 +399,7 @@ export function createPublisher(sql: postgres.Sql, lib: Library) {
   // a book that leaves the library leaves the site with it, and its address is free again
   async function remove(bookId: string): Promise<void> {
     await sql`delete from publications where book_id = ${bookId}`;
+    await privacy.remove(bookId);
     await taxonomy.tidy();
   }
 

@@ -4,6 +4,7 @@ import { publicCategories, publicItems } from '@/server/home';
 import { pathOf, type PublicItem } from '@/server/publish';
 import { isoDate, longDate, readingTime } from '@/server/site';
 import { within, type Category, type Tag } from '@/server/taxonomy';
+import { PrivateLabel } from './private';
 
 // A category's page and a tag's page: what is filed there, newest first.
 // A category takes in the ones under it.
@@ -36,7 +37,7 @@ export function ArchiveList({ items }: { items: PublicItem[] }) {
             <span className="article-meta">
               <span>{p.type === 'book' ? 'Book' : 'Article'}</span>
               <time dateTime={isoDate(p.firstAt)}>{longDate(p.firstAt)}</time>
-              <span>{p.type === 'book' ? (p.chapters === 1 ? '1 chapter' : `${p.chapters} chapters`) : readingTime(p.words)}</span>
+              <span>{p.type === 'book' ? (p.chapters === 1 ? '1 chapter' : `${p.chapters} chapters`) : p.locked ? <PrivateLabel /> : readingTime(p.words)}</span>
             </span>
             <span className="article-title">{p.title}</span>
             {p.excerpt ? <span className="article-excerpt">{p.excerpt}</span> : null}

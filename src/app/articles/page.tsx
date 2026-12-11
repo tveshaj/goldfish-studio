@@ -5,6 +5,7 @@ import { pageMetadata, titled } from '@/server/meta';
 import { pathOf } from '@/server/publish';
 import { isoDate, longDate, readingTime, siteInfo, siteUrl } from '@/server/site';
 import { JsonLd, Site, SiteFooter, SiteHeader } from '../_site/parts';
+import { PrivateLabel } from '../_site/private';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,8 +43,12 @@ export default async function ArticlesPage() {
                 <Link href={pathOf(p)}>
                   <span className="article-meta">
                     <time dateTime={isoDate(p.firstAt)}>{longDate(p.firstAt)}</time>
-                    <span>{readingTime(p.words)}</span>
-                    <span>{p.words.toLocaleString('en-GB')} words</span>
+                    {p.locked ? <PrivateLabel /> : (
+                      <>
+                        <span>{readingTime(p.words)}</span>
+                        <span>{p.words.toLocaleString('en-GB')} words</span>
+                      </>
+                    )}
                   </span>
                   <span className="article-title">{p.title}</span>
                   {p.excerpt ? <span className="article-excerpt">{p.excerpt}</span> : null}

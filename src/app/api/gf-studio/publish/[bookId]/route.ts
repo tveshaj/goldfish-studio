@@ -31,7 +31,7 @@ const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is
 export async function POST(req: Request, { params }: Params) {
   const raw = await req.text();
   if (raw.length > MAX_BODY) return NextResponse.json({ error: 'Too large' }, { status: 413 });
-  let body: { details?: unknown; publish?: unknown; unpublish?: unknown; cover?: unknown; acknowledgeNarration?: unknown };
+  let body: { details?: unknown; publish?: unknown; unpublish?: unknown; cover?: unknown; acknowledgeNarration?: unknown; passwords?: unknown };
   try { body = JSON.parse(raw) ?? {}; } catch { return NextResponse.json({ error: 'Bad request' }, { status: 400 }); }
   const given = body.details && typeof body.details === 'object' ? (body.details as Record<string, unknown>) : null;
   const text = (v: unknown) => (typeof v === 'string' ? v : undefined);
@@ -45,10 +45,15 @@ export async function POST(req: Request, { params }: Params) {
   };
   // cover: a picture as base64, null for none, left out to keep what is there
   const cover = typeof body.cover === 'string' ? new Uint8Array(Buffer.from(body.cover, 'base64')) : body.cover === null ? null : undefined;
+  // passwords: { [chapter id]: password, or null to make it public }
+  const passwords = body.passwords && typeof body.passwords === 'object' && !Array.isArray(body.passwords)
+    ? Object.fromEntries(Object.entries(body.passwords as Record<string, unknown>)
+      .filter((p): p is [string, string | null] => p[1] === null || typeof p[1] === 'string'))
+    : undefined;
   try {
     const result = await publisher().publish((await params).bookId, {
       details: details ?? undefined, publish: strings(body.publish), unpublish: strings(body.unpublish), cover,
-      acknowledgeNarration: strings(body.acknowledgeNarration),
+      acknowledgeNarration: strings(body.acknowledgeNarration), passwords,
     });
     startNarrationWorker();
     return NextResponse.json({ result: await withSite(result) });

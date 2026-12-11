@@ -12,8 +12,11 @@
   --button-hover: #f0cf93;
   --button-ink: #121314;
   --card: #1a1b1e;
+  --field: #1c1d20;
   color-scheme: dark;
 }
+
+.site[data-theme="ink"] .error { color: #ef8f80; }
 
 .site[data-theme="ink"] h1, .site[data-theme="ink"] h2 { font-weight: 650; letter-spacing: -0.03em; }
 .site[data-theme="ink"] .site-name { font-weight: 600; }

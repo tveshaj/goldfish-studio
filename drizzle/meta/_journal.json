@@ -148,6 +148,13 @@
       "when": 1796656721317,
       "tag": "0020_brief_beyonder",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796662684525,
+      "tag": "0021_luxuriant_the_fury",
+      "breakpoints": true
     }
   ]
 }

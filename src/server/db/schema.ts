@@ -143,6 +143,24 @@ export const publishedChapters = pgTable('published_chapters', {
   publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.bookId, t.chapterId] }), unique().on(t.bookId, t.slug)]);
 
+// A chapter or article readers open with a password the writer shares (src/server/publish/private.ts).
+// Kept readable, so the writer can copy it again. Kept apart from published_chapters, so it survives
+// unpublishing and can be set before the first publish. A new key with every new password ends old unlocks.
+export const privatePasswords = pgTable('private_passwords', {
+  bookId: text('book_id').notNull(),
+  chapterId: text('chapter_id').notNull(),
+  password: text('password').notNull(),
+  key: uuid('key').notNull().defaultRandom(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.bookId, t.chapterId] }), unique().on(t.key)]);
+
+// Wrong passwords readers typed, kept apart from login_attempts so readers cannot lock the writer out
+export const unlockAttempts = pgTable('unlock_attempts', {
+  id: serial('id').primaryKey(),
+  ip: text('ip').notNull(),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('unlock_attempts_at').on(t.at)]);
+
 export const narrationRecordings = pgTable('narration_recordings', {
   id: uuid('id').primaryKey().defaultRandom(),
   bookId: text('book_id').notNull(),

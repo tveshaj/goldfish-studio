@@ -5,7 +5,7 @@ import { E2E_DATABASE_URL, E2E_PASSWORD, E2E_USERNAME } from './env';
 
 export async function emptyLibrary() {
   const sql = postgres(E2E_DATABASE_URL, { max: 1, onnotice: () => {} });
-  await sql`truncate narration_jobs, narration_recordings, library_files, editor_presence, backups, error_log, login_attempts, publications, site_media, categories, tags, mcp_clients, mcp_audit, mcp_rate_hits cascade`;
+  await sql`truncate narration_jobs, narration_recordings, library_files, editor_presence, backups, error_log, login_attempts, publications, private_passwords, unlock_attempts, site_media, categories, tags, mcp_clients, mcp_audit, mcp_rate_hits cascade`;
   // (the session epoch only ever moves on: the server remembers it for a few seconds)
   await sql`delete from site_settings where key <> 'session_epoch'`;
   await sql.end();

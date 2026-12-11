@@ -453,6 +453,36 @@ button {
 .reading-narration { margin-bottom: 32px; }
 .reading-narration audio { max-width: 100%; }
 
+/* a private chapter or article (src/app/_site/private.tsx) */
+.lock-icon {
+  display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.125em;
+  background: currentColor; forced-color-adjust: none;
+  -webkit-mask: url("/site-icons/lock.svg") center / contain no-repeat; mask: url("/site-icons/lock.svg") center / contain no-repeat;
+}
+.private-label { display: inline-flex; align-items: center; gap: 4px; font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.private-label.is-open .lock-icon { -webkit-mask-image: url("/site-icons/lock-open.svg"); mask-image: url("/site-icons/lock-open.svg"); }
+.locked { padding: 40px; border: 1px solid var(--rule); border-radius: 4px; background: var(--band); }
+.locked h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
+.locked h2 .lock-icon { font-size: 20px; }
+.site .locked > p { margin: 0 0 24px; color: var(--soft); font-size: 17px; }
+.locked form { max-width: 380px; gap: 12px; }
+.site .locked form p { margin: 0; }
+.locked-hint { font-family: var(--ui); font-size: 13px; color: var(--soft); }
+.locked .button { margin-top: 0; }
+.locked .button:disabled, .locked input:disabled { opacity: 0.5; cursor: default; }
+.locked-blurb { color: var(--soft); }
+.private-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 32px; padding: 10px 16px;
+  border: 1px dashed var(--accent); border-radius: 4px; font-family: var(--ui); font-size: 14px; line-height: 1.5;
+}
+.private-bar-words { flex: 1; min-width: 12em; }
+.private-bar code { font-family: var(--ui); font-weight: 600; }
+.private-bar button { padding: 4px 12px; border-color: var(--rule); background: none; color: var(--ink); font-size: 13px; }
+.private-bar button:hover { border-color: var(--soft); }
+@media (max-width: 560px) {
+  .locked { padding: 24px; }
+}
+
 .prose { font-size: 20px; line-height: 1.7; overflow-wrap: break-word; }
 .prose p { margin: 0 0 1.1em; }
 .prose h2 { margin: 2.2em 0 0.8em; font-size: 28px; line-height: 1.2; }

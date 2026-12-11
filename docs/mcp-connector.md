@@ -201,7 +201,7 @@ Names follow [GLOSSARY.md](../GLOSSARY.md): **Book**, **Article**, **chapter**. 
 | `search_library` | `query` (2–200 characters), `item_id?`, `limit?` (up to 50) | Matching passages with item, chapter and a short snippet. Plain-text match over chapter text, never over notes or metadata JSON. |
 | `list_snapshots` | `item_id` | Snapshot names and times, including the ones the connector took. |
 | `read_snapshot` | `item_id`, `snapshot`, `chapter_id`, `format?` | A chapter as it was in that snapshot. |
-| `get_publication` | `item_id` | What readers see now: slug, path, blurb, description, share text, categories, tags, and per-entry state. A subset of `publisher().panel()`; never cover bytes, narration or `noindex`/`blockAi` internals. |
+| `get_publication` | `item_id` | What readers see now: slug, path, blurb, description, share text, categories, tags, and per-entry state, including whether each entry is `private` (readers need a password). A subset of `publisher().panel()`; never cover bytes, narration, a private entry's password or `noindex`/`blockAi` internals. Passwords are set only in the studio. |
 | `list_taxonomy` | none | Category tree and tags. |
 | `site_analytics` | `days: 7\|30\|90` | The studio's analytics summary (`analyticsReport`): totals, top pages, referrers. No per-visitor data. |
 
